@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新闻 - 苗王艺术画廊</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* 新闻页面特有样式 */
+        .news-hero {
+            height: 70vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f5f5f5;
+            margin-top: 80px;
+            overflow: hidden;
+        }
+        
+        .news-hero img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transform: scale(1.05);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+        
+        .news-hero img.loaded {
+            opacity: 0.7;
+            transform: scale(1);
+        }
+        
+        .news-hero-content {
+            position: absolute;
+            text-align: center;
+            padding: 20px;
+            z-index: 2;
+        }
+        
+        .news-hero-content h1 {
+            font-size: 2.5rem;
+            font-weight: 300;
+            letter-spacing: 3px;
+            color: #333;
+            margin-bottom: 15px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease, transform 1s ease;
+            transition-delay: 0.3s;
+        }
+        
+        .news-hero-content p {
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+            color: #666;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease, transform 1s ease;
+            transition-delay: 0.5s;
+        }
+        
+        /* 最新新闻 */
+        .latest-news {
+            padding: 100px 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .news-section h2 {
+            font-size: 1.5rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            color: #333;
+            margin-bottom: 60px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+        
+        .featured-news {
+            display: flex;
+            margin-bottom: 80px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .featured-news.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .featured-news-image {
+            width: 60%;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .featured-news-image img {
+            width: 100%;
+            height: auto;
+            display: block;
+            opacity: 0;
+            transform: scale(1.05);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .featured-news-image img.loaded {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        .featured-news-info {
+            width: 40%;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .news-date {
+            font-size: 0.85rem;
+            color: #999;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+        
+        .news-title {
+            font-size: 1.3rem;
+            font-weight: 400;
+            letter-spacing: 1px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .news-excerpt {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .read-more-btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background-color: #333;
+            color: white;
+            text-decoration: none;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+            align-self: flex-start;
+        }
+        
+        .read-more-btn:hover {
+            background-color: #555;
+            transform: translateY(-3px);
+        }
+        
+        /* 新闻网格 */
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+            margin-top: 60px;
+        }
+        
+        .news-card {
+            background-color: white;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease, box-shadow 0.3s ease;
+        }
+        
+        .news-card.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .news-card:nth-child(1) {
+            transition-delay: 0.1s;
+        }
+        
+        .news-card:nth-child(2) {
+            transition-delay: 0.2s;
+        }
+        
+        .news-card:nth-child(3) {
+            transition-delay: 0.3s;
+        }
+        
+        .news-card:nth-child(4) {
+            transition-delay: 0.4s;
+        }
+        
+        .news-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .news-card-image {
+            height: 250px;
+            overflow: hidden;
+        }
+        
+        .news-card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transform: scale(1.05);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .news-card-image img.loaded {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        .news-card:hover .news-card-image img {
+            transform: scale(1.05);
+        }
+        
+        .news-card-content {
+            padding: 25px;
+        }
+        
+        .news-card-date {
+            font-size: 0.8rem;
+            color: #999;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+        
+        .news-card-title {
+            font-size: 1.1rem;
+            font-weight: 400;
+            letter-spacing: 1px;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        /* 新闻分类 */
+        .news-categories {
+            padding: 80px 40px;
+            background-color: #f9f9f9;
+        }
+        
+        .news-categories-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .categories-list {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 40px;
+        }
+        
+        .news-category-item {
+            padding: 12px 30px;
+            background-color: white;
+            border: 1px solid #e0e0e0;
+            color: #333;
+            text-decoration: none;
+            font-size: 1rem;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .news-category-item:hover {
+            background-color: #333;
+            color: white;
+            transform: translateY(-3px);
+            border-color: #333;
+        }
+        
+        .category-icon {
+            font-size: 1.2rem;
+        }
+        
+        /* 分页 */
+        .pagination {
+            margin-top: 80px;
+            text-align: center;
+        }
+        
+        .pagination-list {
+            display: inline-flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .pagination-item {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #ddd;
+            background-color: white;
+            color: #333;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .pagination-item:hover,
+        .pagination-item.active {
+            background-color: #333;
+            color: white;
+            border-color: #333;
+        }
+        
+        .pagination-item.prev,
+        .pagination-item.next {
+            width: auto;
+            padding: 0 15px;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 992px) {
+            .featured-news {
+                flex-direction: column;
+            }
+            
+            .featured-news-image, .featured-news-info {
+                width: 100%;
+            }
+            
+            .featured-news-info {
+                padding: 40px 0;
+            }
+            
+            .news-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .news-hero {
+                height: 50vh;
+                margin-top: 120px;
+            }
+            
+            .news-hero-content h1 {
+                font-size: 2rem;
+            }
+            
+            .latest-news {
+                padding: 60px 20px;
+            }
+            
+            .featured-news {
+                margin-bottom: 60px;
+            }
+            
+            .news-categories {
+                padding: 60px 20px;
+            }
+            
+            .categories-list {
+                gap: 15px;
+            }
+            
+            .news-category-item {
+                padding: 10px 25px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 页面加载动画 -->
+    <div class="loading" id="loading">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- 顶部导航 -->
+    <header>
+        <div class="header-content">
+            <div class="logo">苗王艺术画廊</div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">首页</a></li>
+                    <li><a href="about.html">关于我们</a></li>
+                    <li><a href="works.html">作品展示</a></li>
+                    <li><a href="exhibitions.html">展览</a></li>
+                    <li><a href="news.html">新闻</a></li>
+                    <li><a href="contact.html">联系我们</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 新闻页面主视觉 -->
+    <div class="news-hero">
+        <img src="https://picsum.photos/1600/900?random=50" alt="News" onload="this.classList.add('loaded'); document.querySelector('.news-hero-content h1').classList.add('loaded'); document.querySelector('.news-hero-content p').classList.add('loaded');">
+        <div class="news-hero-content">
+            <h1>新闻 NEWS</h1>
+            <p>了解画廊最新动态</p>
+        </div>
+    </div>
+
+    <!-- 最新新闻 -->
+    <div class="latest-news news-section">
+        <h2>最新新闻 LATEST NEWS</h2>
+        
+        <!-- 特色新闻 -->
+        <div class="featured-news">
+            <div class="featured-news-image">
+                <img src="https://picsum.photos/800/600?random=51" alt="Artist at International Art Fair" onload="this.classList.add('loaded');">
+            </div>
+            <div class="featured-news-info">
+                <div class="news-date">2023.06.15</div>
+                <div class="news-title">Miao Wang 参加国际艺术博览会</div>
+                <div class="news-excerpt">
+                    备受瞩目的艺术家Miao Wang近日参加了在上海举办的国际艺术博览会，展出了她最新创作的《自然之灵》系列作品。展览吸引了来自全球各地的艺术收藏家、策展人和艺术爱好者，获得了广泛的好评。
+                </div>
+                <div class="news-excerpt">
+                    在博览会期间，Miao Wang还参加了多场艺术论坛和讲座，分享了她的创作理念和艺术实践经验。她表示："艺术是连接不同文化和心灵的桥梁，我希望通过我的作品，让更多人感受到艺术的力量和美好。"
+                </div>
+                <a href="#" class="read-more-btn">阅读更多</a>
+            </div>
+        </div>
+        
+        <!-- 新闻网格 -->
+        <div class="news-grid">
+            <!-- 新闻卡片 1 -->
+            <div class="news-card">
+                <div class="news-card-image">
+                    <img src="https://picsum.photos/600/400?random=52" alt="Exhibition Opening" onload="this.classList.add('loaded');">
+                </div>
+                <div class="news-card-content">
+                    <div class="news-card-date">2023.04.20</div>
+                    <div class="news-card-title">
+                        新展览「光与影」开幕仪式圆满成功
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 新闻卡片 2 -->
+            <div class="news-card">
+                <div class="news-card-image">
+                    <img src="https://picsum.photos/600/400?random=53" alt="Art Workshop" onload="this.classList.add('loaded');">
+                </div>
+                <div class="news-card-content">
+                    <div class="news-card-date">2023.03.10</div>
+                    <div class="news-card-title">
+                        画廊举办「艺术与生活」主题工作坊
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 新闻卡片 3 -->
+            <div class="news-card">
+                <div class="news-card-image">
+                    <img src="https://picsum.photos/600/400?random=54" alt="Artist Interview" onload="this.classList.add('loaded');">
+                </div>
+                <div class="news-card-content">
+                    <div class="news-card-date">2023.02.15</div>
+                    <div class="news-card-title">
+                        Miao Wang 接受《艺术世界》杂志专访
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 新闻卡片 4 -->
+            <div class="news-card">
+                <div class="news-card-image">
+                    <img src="https://picsum.photos/600/400?random=55" alt="Charity Event" onload="this.classList.add('loaded');">
+                </div>
+                <div class="news-card-content">
+                    <div class="news-card-date">2023.01.05</div>
+                    <div class="news-card-title">
+                        画廊举办慈善拍卖活动，所得款项将用于艺术教育
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 分页 -->
+        <div class="pagination">
+            <div class="pagination-list">
+                <button class="pagination-item prev">上一页</button>
+                <button class="pagination-item active">1</button>
+                <button class="pagination-item">2</button>
+                <button class="pagination-item">3</button>
+                <button class="pagination-item next">下一页</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新闻分类 -->
+    <div class="news-categories">
+        <div class="news-categories-container">
+            <h2>新闻分类 NEWS CATEGORIES</h2>
+            <div class="categories-list">
+                <a href="#" class="news-category-item">
+                    <span class="category-icon">✦</span>
+                    展览动态 Exhibition News
+                </a>
+                <a href="#" class="news-category-item">
+                    <span class="category-icon">✦</span>
+                    艺术家动态 Artist Updates
+                </a>
+                <a href="#" class="news-category-item">
+                    <span class="category-icon">✦</span>
+                    艺术活动 Art Events
+                </a>
+                <a href="#" class="news-category-item">
+                    <span class="category-icon">✦</span>
+                    艺术教育 Art Education
+                </a>
+                <a href="#" class="news-category-item">
+                    <span class="category-icon">✦</span>
+                    媒体报道 Media Coverage
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">
+                <h3>苗王<br>艺术画廊</h3>
+            </div>
+            <div class="footer-contact">
+                <h4>联系方式</h4>
+                <p>上海市徐汇区淮海中路1234号<br>
+                电话: +86 21 5555 5555<br>
+                邮箱: info@miaowangart.com</p>
+            </div>
+            <div class="footer-nav">
+                <h4>导航</h4>
+                <ul>
+                    <li><a href="index.html">首页</a></li>
+                    <li><a href="about.html">关于我们</a></li>
+                    <li><a href="works.html">作品展示</a></li>
+                    <li><a href="exhibitions.html">展览</a></li>
+                    <li><a href="news.html">新闻</a></li>
+                    <li><a href="contact.html">联系我们</a></li>
+                </ul>
+            </div>
+            <div class="footer-map">
+                <h4>位置</h4>
+                <img src="https://picsum.photos/400/300?random=10" alt="Gallery location map" onload="this.classList.add('loaded');">
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2023 苗王艺术画廊 版权所有</p>
+            <div class="language-selector">
+                <span>语言:</span>
+                <a href="news.html" class="active">中文</a>
+                <a href="news-en.html">英文</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 页面加载完成后隐藏加载动画
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loading').classList.add('fade');
+                
+                // 滚动时导航栏变化
+                window.addEventListener('scroll', function() {
+                    const body = document.body;
+                    if (window.scrollY > 50) {
+                        body.classList.add('scrolled');
+                    } else {
+                        body.classList.remove('scrolled');
+                    }
+                });
+                
+                // 滚动显示元素
+                const observerOptions = {
+                    threshold: 0.1,
+                    rootMargin: '0px 0px -50px 0px'
+                };
+                
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('loaded');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, observerOptions);
+                
+                document.querySelectorAll('.featured-news, .news-card').forEach(item => {
+                    observer.observe(item);
+                });
+                
+                document.querySelectorAll('img').forEach(img => {
+                    if (!img.complete) {
+                        img.addEventListener('load', () => {
+                            img.classList.add('loaded');
+                        });
+                    } else {
+                        img.classList.add('loaded');
+                    }
+                });
+                
+                // 为导航栏活动项添加样式
+                const currentPage = window.location.pathname.split('/').pop();
+                document.querySelectorAll('nav a').forEach(link => {
+                    if (link.getAttribute('href') === currentPage) {
+                        link.classList.add('active');
+                    }
+                });
+                
+                // 分页功能
+                const paginationButtons = document.querySelectorAll('.pagination-item');
+                paginationButtons.forEach(button => {
+                    button.addEventListener('click', () => {
+                        if (button.classList.contains('prev') || button.classList.contains('next')) return;
+                        
+                        paginationButtons.forEach(btn => btn.classList.remove('active'));
+                        button.classList.add('active');
+                        
+                        // 这里可以添加实际的分页逻辑
+                        console.log('Page changed to:', button.textContent);
+                    });
+                });
+            }, 500);
+        });
+    </script>
+</body>
+</html>

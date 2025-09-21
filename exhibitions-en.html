@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exhibitions - MIAO WANG ART GALLERY</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Exhibitions page specific styles */
+        .exhibitions-hero {
+            height: 70vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f5f5f5;
+            margin-top: 80px;
+            overflow: hidden;
+        }
+        
+        .exhibitions-hero img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transform: scale(1.05);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+        
+        .exhibitions-hero img.loaded {
+            opacity: 0.7;
+            transform: scale(1);
+        }
+        
+        .exhibitions-hero-content {
+            position: absolute;
+            text-align: center;
+            padding: 20px;
+            z-index: 2;
+        }
+        
+        .exhibitions-hero-content h1 {
+            font-size: 2.5rem;
+            font-weight: 300;
+            letter-spacing: 3px;
+            color: #333;
+            margin-bottom: 15px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease, transform 1s ease;
+            transition-delay: 0.3s;
+        }
+        
+        .exhibitions-hero-content p {
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+            color: #666;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease, transform 1s ease;
+            transition-delay: 0.5s;
+        }
+        
+        /* Exhibition Tabs */
+        .exhibition-tabs {
+            padding: 60px 40px;
+            background-color: white;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .tabs-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .tabs-list {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .tab-item {
+            padding: 10px 25px;
+            border: 1px solid #333;
+            background-color: transparent;
+            color: #333;
+            text-decoration: none;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .tab-item:hover,
+        .tab-item.active {
+            background-color: #333;
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        /* Current Exhibitions */
+        .current-exhibitions {
+            padding: 100px 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .exhibition-section h2 {
+            font-size: 1.5rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            color: #333;
+            margin-bottom: 60px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+        
+        .exhibition-card {
+            display: flex;
+            margin-bottom: 80px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .exhibition-card.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .exhibition-card:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+        
+        .exhibition-image {
+            width: 60%;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .exhibition-image img {
+            width: 100%;
+            height: auto;
+            display: block;
+            opacity: 0;
+            transform: scale(1.05);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .exhibition-image img.loaded {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        .exhibition-info {
+            width: 40%;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .exhibition-date {
+            font-size: 0.85rem;
+            color: #999;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+        
+        .exhibition-title {
+            font-size: 1.3rem;
+            font-weight: 400;
+            letter-spacing: 1px;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .exhibition-description {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: #666;
+            margin-bottom: 25px;
+        }
+        
+        .exhibition-details {
+            margin-top: auto;
+        }
+        
+        .exhibition-detail {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .detail-label {
+            font-weight: 500;
+            margin-right: 10px;
+            min-width: 80px;
+        }
+        
+        .exhibition-btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background-color: #333;
+            color: white;
+            text-decoration: none;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+            align-self: flex-start;
+            margin-top: 30px;
+        }
+        
+        .exhibition-btn:hover {
+            background-color: #555;
+            transform: translateY(-3px);
+        }
+        
+        /* Past Exhibitions */
+        .past-exhibitions {
+            padding: 100px 40px;
+            background-color: #f9f9f9;
+        }
+        
+        .past-exhibitions-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .past-exhibitions-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            margin-top: 60px;
+        }
+        
+        .past-exhibition-card {
+            background-color: white;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease, box-shadow 0.3s ease;
+        }
+        
+        .past-exhibition-card.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .past-exhibition-card:nth-child(1) {
+            transition-delay: 0.1s;
+        }
+        
+        .past-exhibition-card:nth-child(2) {
+            transition-delay: 0.2s;
+        }
+        
+        .past-exhibition-card:nth-child(3) {
+            transition-delay: 0.3s;
+        }
+        
+        .past-exhibition-card:nth-child(4) {
+            transition-delay: 0.4s;
+        }
+        
+        .past-exhibition-card:nth-child(5) {
+            transition-delay: 0.5s;
+        }
+        
+        .past-exhibition-card:nth-child(6) {
+            transition-delay: 0.6s;
+        }
+        
+        .past-exhibition-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .past-exhibition-image {
+            height: 250px;
+            overflow: hidden;
+        }
+        
+        .past-exhibition-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transform: scale(1.05);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .past-exhibition-image img.loaded {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        .past-exhibition-info {
+            padding: 25px;
+        }
+        
+        .past-exhibition-date {
+            font-size: 0.8rem;
+            color: #999;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+        
+        .past-exhibition-title {
+            font-size: 1.1rem;
+            font-weight: 400;
+            letter-spacing: 1px;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        /* Upcoming Exhibitions */
+        .upcoming-exhibitions {
+            padding: 100px 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .past-exhibitions-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .exhibition-card {
+                flex-direction: column !important;
+            }
+            
+            .exhibition-image, .exhibition-info {
+                width: 100%;
+            }
+            
+            .exhibition-info {
+                padding: 40px 0;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .exhibitions-hero {
+                height: 50vh;
+                margin-top: 120px;
+            }
+            
+            .exhibitions-hero-content h1 {
+                font-size: 2rem;
+            }
+            
+            .exhibition-tabs {
+                padding: 40px 20px;
+            }
+            
+            .tabs-list {
+                gap: 15px;
+            }
+            
+            .tab-item {
+                padding: 8px 20px;
+                font-size: 0.8rem;
+            }
+            
+            .current-exhibitions, .past-exhibitions, .upcoming-exhibitions {
+                padding: 60px 20px;
+            }
+            
+            .past-exhibitions-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Page loading animation -->
+    <div class="loading" id="loading">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Header navigation -->
+    <header>
+        <div class="header-content">
+            <div class="logo">MIAO WANG ART GALLERY</div>
+            <nav>
+                <ul>
+                    <li><a href="index-en.html">HOME</a></li>
+                    <li><a href="about-en.html">ABOUT</a></li>
+                    <li><a href="works-en.html">WORKS</a></li>
+                    <li><a href="exhibitions-en.html" class="active">EXHIBITIONS</a></li>
+                    <li><a href="news-en.html">NEWS</a></li>
+                    <li><a href="contact-en.html">CONTACT</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Exhibitions hero section -->
+    <div class="exhibitions-hero">
+        <img src="https://picsum.photos/1600/900?random=40" alt="Exhibitions" onload="this.classList.add('loaded'); document.querySelector('.exhibitions-hero-content h1').classList.add('loaded'); document.querySelector('.exhibitions-hero-content p').classList.add('loaded');">
+        <div class="exhibitions-hero-content">
+            <h1>EXHIBITIONS</h1>
+            <p>Exploring Boundless Artistic Possibilities</p>
+        </div>
+    </div>
+
+    <!-- Exhibition Tabs -->
+    <div class="exhibition-tabs">
+        <div class="tabs-container">
+            <div class="tabs-list">
+                <button class="tab-item active" data-tab="current">Current</button>
+                <button class="tab-item" data-tab="upcoming">Upcoming</button>
+                <button class="tab-item" data-tab="past">Past</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Current Exhibitions -->
+    <div class="current-exhibitions exhibition-section" id="current-exhibitions">
+        <h2>CURRENT EXHIBITIONS</h2>
+        
+        <!-- Exhibition Card 1 -->
+        <div class="exhibition-card">
+            <div class="exhibition-image">
+                <img src="https://picsum.photos/800/600?random=41" alt="Spirit of Nature" onload="this.classList.add('loaded');">
+            </div>
+            <div class="exhibition-info">
+                <div class="exhibition-date">June 1, 2023 - August 31, 2023</div>
+                <div class="exhibition-title">Spirit of Nature</div>
+                <div class="exhibition-description">
+                    This exhibition showcases Miao Wang's representative works from recent years. Through various mediums including painting and installation, it explores the relationship between humans and nature, as well as contemporary people's yearning for and reflection on nature in the process of urbanization.
+                </div>
+                <div class="exhibition-details">
+                    <div class="exhibition-detail">
+                        <span class="detail-label">Artist:</span>
+                        <span>Miao Wang</span>
+                    </div>
+                    <div class="exhibition-detail">
+                        <span class="detail-label">Venue:</span>
+                        <span>Main Exhibition Hall</span>
+                    </div>
+                    <div class="exhibition-detail">
+                        <span class="detail-label">Hours:</span>
+                        <span>Tuesday to Sunday 10:00-18:00 (Closed on Mondays)</span>
+                    </div>
+                </div>
+                <a href="#" class="exhibition-btn">View Details</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upcoming Exhibitions -->
+    <div class="upcoming-exhibitions exhibition-section" id="upcoming-exhibitions" style="display: none;">
+        <h2>UPCOMING EXHIBITIONS</h2>
+        
+        <!-- Exhibition Card 1 -->
+        <div class="exhibition-card">
+            <div class="exhibition-image">
+                <img src="https://picsum.photos/800/600?random=42" alt="Digital Dream" onload="this.classList.add('loaded');">
+            </div>
+            <div class="exhibition-info">
+                <div class="exhibition-date">September 15, 2023 - November 30, 2023</div>
+                <div class="exhibition-title">Digital Dream</div>
+                <div class="exhibition-description">
+                    This is a cross-boundary exhibition integrating digital art and traditional painting, exploring the new boundaries of art in the digital age, and how technology changes the way we create and appreciate art.
+                </div>
+                <div class="exhibition-details">
+                    <div class="exhibition-detail">
+                        <span class="detail-label">Artists:</span>
+                        <span>Miao Wang & Guest Artists</span>
+                    </div>
+                    <div class="exhibition-detail">
+                        <span class="detail-label">Venue:</span>
+                        <span>New Media Art Space</span>
+                    </div>
+                    <div class="exhibition-detail">
+                        <span class="detail-label">Hours:</span>
+                        <span>Tuesday to Sunday 10:00-18:00 (Closed on Mondays)</span>
+                    </div>
+                </div>
+                <a href="#" class="exhibition-btn">Book a Visit</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Past Exhibitions -->
+    <div class="past-exhibitions" id="past-exhibitions" style="display: none;">
+        <div class="past-exhibitions-container">
+            <h2>PAST EXHIBITIONS</h2>
+            
+            <div class="past-exhibitions-grid">
+                <!-- Past Exhibition Card 1 -->
+                <div class="past-exhibition-card">
+                    <div class="past-exhibition-image">
+                        <img src="https://picsum.photos/600/400?random=43" alt="Memories of Childhood" onload="this.classList.add('loaded');">
+                    </div>
+                    <div class="past-exhibition-info">
+                        <div class="past-exhibition-date">December 1, 2022 - March 31, 2023</div>
+                        <div class="past-exhibition-title">Memories of Childhood</div>
+                    </div>
+                </div>
+                
+                <!-- Past Exhibition Card 2 -->
+                <div class="past-exhibition-card">
+                    <div class="past-exhibition-image">
+                        <img src="https://picsum.photos/600/400?random=44" alt="Urban Rhythm" onload="this.classList.add('loaded');">
+                    </div>
+                    <div class="past-exhibition-info">
+                        <div class="past-exhibition-date">July 15, 2022 - November 15, 2022</div>
+                        <div class="past-exhibition-title">Urban Rhythm</div>
+                    </div>
+                </div>
+                
+                <!-- Past Exhibition Card 3 -->
+                <div class="past-exhibition-card">
+                    <div class="past-exhibition-image">
+                        <img src="https://picsum.photos/600/400?random=45" alt="Light of Wisdom" onload="this.classList.add('loaded');">
+                    </div>
+                    <div class="past-exhibition-info">
+                        <div class="past-exhibition-date">March 1, 2022 - June 30, 2022</div>
+                        <div class="past-exhibition-title">Light of Wisdom</div>
+                    </div>
+                </div>
+                
+                <!-- Past Exhibition Card 4 -->
+                <div class="past-exhibition-card">
+                    <div class="past-exhibition-image">
+                        <img src="https://picsum.photos/600/400?random=46" alt="Bamboo Whispers" onload="this.classList.add('loaded');">
+                    </div>
+                    <div class="past-exhibition-info">
+                        <div class="past-exhibition-date">October 15, 2021 - February 15, 2022</div>
+                        <div class="past-exhibition-title">Bamboo Whispers</div>
+                    </div>
+                </div>
+                
+                <!-- Past Exhibition Card 5 -->
+                <div class="past-exhibition-card">
+                    <div class="past-exhibition-image">
+                        <img src="https://picsum.photos/600/400?random=47" alt="Morning Mist" onload="this.classList.add('loaded');">
+                    </div>
+                    <div class="past-exhibition-info">
+                        <div class="past-exhibition-date">May 1, 2021 - September 30, 2021</div>
+                        <div class="past-exhibition-title">Morning Mist</div>
+                    </div>
+                </div>
+                
+                <!-- Past Exhibition Card 6 -->
+                <div class="past-exhibition-card">
+                    <div class="past-exhibition-image">
+                        <img src="https://picsum.photos/600/400?random=48" alt="Time Echoes" onload="this.classList.add('loaded');">
+                    </div>
+                    <div class="past-exhibition-info">
+                        <div class="past-exhibition-date">January 15, 2021 - April 15, 2021</div>
+                        <div class="past-exhibition-title">Time Echoes</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">
+                <h3>MIAO WANG<br>ART GALLERY</h3>
+            </div>
+            <div class="footer-contact">
+                <h4>CONTACT</h4>
+                <p>No. 1234 Huaihai Middle Road, Xuhui District, Shanghai<br>
+                Phone: +86 21 5555 5555<br>
+                Email: info@miaowangart.com</p>
+            </div>
+            <div class="footer-nav">
+                <h4>NAVIGATION</h4>
+                <ul>
+                    <li><a href="index-en.html">HOME</a></li>
+                    <li><a href="about-en.html">ABOUT</a></li>
+                    <li><a href="works-en.html">WORKS</a></li>
+                    <li><a href="exhibitions-en.html">EXHIBITIONS</a></li>
+                    <li><a href="news-en.html">NEWS</a></li>
+                    <li><a href="contact-en.html">CONTACT</a></li>
+                </ul>
+            </div>
+            <div class="footer-map">
+                <h4>LOCATION</h4>
+                <img src="https://picsum.photos/400/300?random=10" alt="Gallery location map" onload="this.classList.add('loaded');">
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2023 MIAO WANG ART GALLERY. ALL RIGHTS RESERVED.</p>
+            <div class="language-selector">
+                <span>LANGUAGE:</span>
+                <a href="#">Chinese</a>
+                <a href="#" class="active">ENGLISH</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Hide loading animation after page load
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loading').classList.add('fade');
+                
+                // Header changes on scroll
+                window.addEventListener('scroll', function() {
+                    const body = document.body;
+                    if (window.scrollY > 50) {
+                        body.classList.add('scrolled');
+                    } else {
+                        body.classList.remove('scrolled');
+                    }
+                });
+                
+                // Scroll reveal elements
+                const observerOptions = {
+                    threshold: 0.1,
+                    rootMargin: '0px 0px -50px 0px'
+                };
+                
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('loaded');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, observerOptions);
+                
+                document.querySelectorAll('.exhibition-card, .past-exhibition-card').forEach(card => {
+                    observer.observe(card);
+                });
+                
+                document.querySelectorAll('img').forEach(img => {
+                    if (!img.complete) {
+                        img.addEventListener('load', () => {
+                            img.classList.add('loaded');
+                        });
+                    } else {
+                        img.classList.add('loaded');
+                    }
+                });
+                
+                // Add active style to current navigation item
+                const currentPage = window.location.pathname.split('/').pop();
+                document.querySelectorAll('nav a').forEach(link => {
+                    if (link.getAttribute('href') === currentPage) {
+                        link.classList.add('active');
+                    }
+                });
+                
+                // Exhibition tab switching functionality
+                const tabButtons = document.querySelectorAll('.tab-item');
+                const exhibitionSections = {
+                    'current': document.getElementById('current-exhibitions'),
+                    'upcoming': document.getElementById('upcoming-exhibitions'),
+                    'past': document.getElementById('past-exhibitions')
+                };
+                
+                tabButtons.forEach(button => {
+                    button.addEventListener('click', () => {
+                        // Update button status
+                        tabButtons.forEach(btn => btn.classList.remove('active'));
+                        button.classList.add('active');
+                        
+                        const tab = button.getAttribute('data-tab');
+                        
+                        // Switch exhibition content
+                        for (const [key, section] of Object.entries(exhibitionSections)) {
+                            if (key === tab) {
+                                section.style.display = 'block';
+                                // Re-trigger animations
+                                setTimeout(() => {
+                                    section.querySelectorAll('.exhibition-card, .past-exhibition-card').forEach(card => {
+                                        card.classList.remove('loaded');
+                                        setTimeout(() => {
+                                            card.classList.add('loaded');
+                                        }, 100);
+                                    });
+                                }, 50);
+                            } else {
+                                section.style.display = 'none';
+                            }
+                        }
+                    });
+                });
+            }, 500);
+        });
+    </script>
+    
+    <!-- Language switching script -->
+    <script src="lang.js"></script>
+</body>
+</html>

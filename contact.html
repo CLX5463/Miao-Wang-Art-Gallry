@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>联系我们 - 苗王艺术画廊</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* 联系页面特有样式 */
+        .contact-hero {
+            height: 70vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f5f5f5;
+            margin-top: 80px;
+            overflow: hidden;
+        }
+        
+        .contact-hero img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transform: scale(1.05);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+        
+        .contact-hero img.loaded {
+            opacity: 0.7;
+            transform: scale(1);
+        }
+        
+        .contact-hero-content {
+            position: absolute;
+            text-align: center;
+            padding: 20px;
+            z-index: 2;
+        }
+        
+        .contact-hero-content h1 {
+            font-size: 2.5rem;
+            font-weight: 300;
+            letter-spacing: 3px;
+            color: #333;
+            margin-bottom: 15px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease, transform 1s ease;
+            transition-delay: 0.3s;
+        }
+        
+        .contact-hero-content p {
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+            color: #666;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease, transform 1s ease;
+            transition-delay: 0.5s;
+        }
+        
+        /* 联系信息 */
+        .contact-info {
+            padding: 100px 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .contact-section h2 {
+            font-size: 1.5rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            color: #333;
+            margin-bottom: 60px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+        
+        .contact-content {
+            display: flex;
+            gap: 60px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .contact-content.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .contact-form-section {
+            width: 60%;
+        }
+        
+        .contact-details-section {
+            width: 40%;
+        }
+        
+        /* 联系表单 */
+        .contact-form {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .form-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .form-group.full-width {
+            flex: none;
+            width: 100%;
+        }
+        
+        .form-group label {
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            color: #333;
+            font-weight: 400;
+        }
+        
+        .form-group input,
+        .form-group textarea {
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            font-size: 1rem;
+            color: #333;
+            background-color: white;
+            transition: border-color 0.3s ease, transform 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #333;
+            transform: translateY(-2px);
+        }
+        
+        .form-group textarea {
+            min-height: 150px;
+            resize: vertical;
+            font-family: inherit;
+        }
+        
+        .submit-btn {
+            width: fit-content;
+            padding: 12px 40px;
+            background-color: #333;
+            color: white;
+            border: none;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+        }
+        
+        .submit-btn:hover {
+            background-color: #555;
+            transform: translateY(-3px);
+        }
+        
+        /* 联系详情 */
+        .contact-details {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+        
+        .contact-detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .contact-detail-title {
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+            color: #333;
+            font-weight: 400;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .contact-detail-title i {
+            font-size: 1.3rem;
+        }
+        
+        .contact-detail-content {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #666;
+            margin-left: 25px;
+        }
+        
+        .contact-detail-content a {
+            color: #666;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        .contact-detail-content a:hover {
+            color: #333;
+        }
+        
+        /* 营业时间 */
+        .business-hours {
+            margin-top: 40px;
+        }
+        
+        .business-hours-title {
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+            color: #333;
+            font-weight: 400;
+            margin-bottom: 15px;
+        }
+        
+        .business-hours-content {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #666;
+        }
+        
+        .business-hours-content p {
+            margin-bottom: 5px;
+        }
+        
+        /* 地图 */
+        .map-section {
+            margin-top: 80px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+            transition-delay: 0.3s;
+        }
+        
+        .map-section.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .map-container {
+            height: 400px;
+            width: 100%;
+            background-color: #f9f9f9;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .map-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transform: scale(1.05);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .map-container img.loaded {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        .map-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.05);
+            transition: background-color 0.3s ease;
+        }
+        
+        .map-container:hover .map-overlay {
+            background-color: rgba(0, 0, 0, 0.1);
+        }
+        
+        /* 社交媒体 */
+        .social-media {
+            margin-top: 40px;
+            display: flex;
+            gap: 20px;
+        }
+        
+        .social-link {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f0f0f0;
+            color: #333;
+            text-decoration: none;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            font-size: 1.2rem;
+        }
+        
+        .social-link:hover {
+            background-color: #333;
+            color: white;
+            transform: translateY(-3px);
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 992px) {
+            .contact-content {
+                flex-direction: column;
+                gap: 40px;
+            }
+            
+            .contact-form-section, .contact-details-section {
+                width: 100%;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 25px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .contact-hero {
+                height: 50vh;
+                margin-top: 120px;
+            }
+            
+            .contact-hero-content h1 {
+                font-size: 2rem;
+            }
+            
+            .contact-info {
+                padding: 60px 20px;
+            }
+            
+            .map-container {
+                height: 300px;
+            }
+        }
+        
+        /* 表单提交成功提示 */
+        .success-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        
+        .success-message.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        .success-icon {
+            font-size: 3rem;
+            color: #4CAF50;
+            margin-bottom: 20px;
+        }
+        
+        .success-text {
+            font-size: 1.2rem;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .close-btn {
+            padding: 10px 30px;
+            background-color: #333;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color 0.3s ease;
+        }
+        
+        .close-btn:hover {
+            background-color: #555;
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        
+        .overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body>
+    <!-- 页面加载动画 -->
+    <div class="loading" id="loading">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- 顶部导航 -->
+    <header>
+        <div class="header-content">
+            <div class="logo">苗王艺术画廊</div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">首页</a></li>
+                    <li><a href="about.html">关于我们</a></li>
+                    <li><a href="works.html">作品展示</a></li>
+                    <li><a href="exhibitions.html">展览</a></li>
+                    <li><a href="news.html">新闻</a></li>
+                    <li><a href="contact.html">联系我们</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 联系页面主视觉 -->
+    <div class="contact-hero">
+        <img src="https://picsum.photos/1600/900?random=60" alt="Contact" onload="this.classList.add('loaded'); document.querySelector('.contact-hero-content h1').classList.add('loaded'); document.querySelector('.contact-hero-content p').classList.add('loaded');">
+        <div class="contact-hero-content">
+            <h1>联系我们 CONTACT</h1>
+            <p>欢迎咨询与合作</p>
+        </div>
+    </div>
+
+    <!-- 联系信息 -->
+    <div class="contact-info contact-section">
+        <h2>联系方式 CONTACT US</h2>
+        
+        <div class="contact-content">
+            <!-- 联系表单 -->
+            <div class="contact-form-section">
+                <form class="contact-form" id="contactForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="name">您的姓名 NAME</label>
+                            <input type="text" id="name" name="name" placeholder="请输入您的姓名" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">电子邮箱 EMAIL</label>
+                            <input type="email" id="email" name="email" placeholder="请输入您的电子邮箱" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="subject">主题 SUBJECT</label>
+                        <input type="text" id="subject" name="subject" placeholder="请输入主题" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="message">留言 MESSAGE</label>
+                        <textarea id="message" name="message" placeholder="请输入您的留言内容" required></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn">发送信息 SEND</button>
+                </form>
+            </div>
+            
+            <!-- 联系详情 -->
+            <div class="contact-details-section">
+                <div class="contact-details">
+                    <div class="contact-detail-item">
+                        <div class="contact-detail-title">
+                            <i>📍</i> 地址 ADDRESS
+                        </div>
+                        <div class="contact-detail-content">
+                            上海市徐汇区淮海中路1234号
+                        </div>
+                    </div>
+                    
+                    <div class="contact-detail-item">
+                        <div class="contact-detail-title">
+                            <i>📞</i> 电话 PHONE
+                        </div>
+                        <div class="contact-detail-content">
+                            <a href="tel:+862155555555">+86 21 5555 5555</a>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-detail-item">
+                        <div class="contact-detail-title">
+                            <i>✉️</i> 邮箱 EMAIL
+                        </div>
+                        <div class="contact-detail-content">
+                            <a href="mailto:info@miaowangart.com">info@miaowangart.com</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 营业时间 -->
+                <div class="business-hours">
+                    <div class="business-hours-title">
+                        营业时间 OPENING HOURS
+                    </div>
+                    <div class="business-hours-content">
+                        <p>周二至周五: 10:00 - 19:00</p>
+                        <p>周六至周日: 11:00 - 20:00</p>
+                        <p>周一: 休息</p>
+                    </div>
+                </div>
+                
+                <!-- 社交媒体 -->
+                <div class="social-media">
+                    <a href="#" class="social-link" title="微信">
+                        <span>👥</span>
+                    </a>
+                    <a href="#" class="social-link" title="微博">
+                        <span>📱</span>
+                    </a>
+                    <a href="#" class="social-link" title="Instagram">
+                        <span>📸</span>
+                    </a>
+                    <a href="#" class="social-link" title="Facebook">
+                        <span>👍</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 地图 -->
+        <div class="map-section">
+            <h2>画廊位置 LOCATION</h2>
+            <div class="map-container">
+                <img src="https://picsum.photos/1200/400?random=61" alt="Gallery location" onload="this.classList.add('loaded');">
+                <div class="map-overlay"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 成功提交提示 -->
+    <div class="success-message" id="successMessage">
+        <div class="success-icon">✓</div>
+        <div class="success-text">您的信息已成功提交！
+            我们将尽快与您联系。</div>
+        <button class="close-btn" onclick="closeSuccessMessage()">关闭</button>
+    </div>
+    <div class="overlay" id="overlay"></div>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">
+                <h3>苗王<br>艺术画廊</h3>
+            </div>
+            <div class="footer-contact">
+                <h4>联系方式</h4>
+                <p>上海市徐汇区淮海中路1234号<br>
+                电话: +86 21 5555 5555<br>
+                邮箱: info@miaowangart.com</p>
+            </div>
+            <div class="footer-nav">
+                <h4>导航</h4>
+                <ul>
+                    <li><a href="index.html">首页</a></li>
+                    <li><a href="about.html">关于我们</a></li>
+                    <li><a href="works.html">作品展示</a></li>
+                    <li><a href="exhibitions.html">展览</a></li>
+                    <li><a href="news.html">新闻</a></li>
+                    <li><a href="contact.html">联系我们</a></li>
+                </ul>
+            </div>
+            <div class="footer-map">
+                <h4>位置</h4>
+                <img src="https://picsum.photos/400/300?random=10" alt="Gallery location map" onload="this.classList.add('loaded');">
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2023 苗王艺术画廊 版权所有</p>
+            <div class="language-selector">
+                <span>语言:</span>
+                <a href="contact.html" class="active">中文</a>
+                <a href="contact-en.html">英文</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 页面加载完成后隐藏加载动画
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loading').classList.add('fade');
+                
+                // 滚动时导航栏变化
+                window.addEventListener('scroll', function() {
+                    const body = document.body;
+                    if (window.scrollY > 50) {
+                        body.classList.add('scrolled');
+                    } else {
+                        body.classList.remove('scrolled');
+                    }
+                });
+                
+                // 滚动显示元素
+                const observerOptions = {
+                    threshold: 0.1,
+                    rootMargin: '0px 0px -50px 0px'
+                };
+                
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('loaded');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, observerOptions);
+                
+                document.querySelectorAll('.contact-content, .map-section').forEach(item => {
+                    observer.observe(item);
+                });
+                
+                document.querySelectorAll('img').forEach(img => {
+                    if (!img.complete) {
+                        img.addEventListener('load', () => {
+                            img.classList.add('loaded');
+                        });
+                    } else {
+                        img.classList.add('loaded');
+                    }
+                });
+                
+                // 为导航栏活动项添加样式
+                const currentPage = window.location.pathname.split('/').pop();
+                document.querySelectorAll('nav a').forEach(link => {
+                    if (link.getAttribute('href') === currentPage) {
+                        link.classList.add('active');
+                    }
+                });
+                
+                // 表单提交处理
+                const contactForm = document.getElementById('contactForm');
+                const successMessage = document.getElementById('successMessage');
+                const overlay = document.getElementById('overlay');
+                
+                contactForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    // 模拟表单提交
+                    setTimeout(() => {
+                        successMessage.classList.add('show');
+                        overlay.classList.add('show');
+                        contactForm.reset();
+                    }, 500);
+                });
+                
+                overlay.addEventListener('click', function() {
+                    closeSuccessMessage();
+                });
+            }, 500);
+        });
+        
+        // 关闭成功提示
+        function closeSuccessMessage() {
+            document.getElementById('successMessage').classList.remove('show');
+            document.getElementById('overlay').classList.remove('show');
+        }
+    </script>
+</body>
+</html>

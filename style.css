@@ -1,0 +1,787 @@
+/* 基础样式重置 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    line-height: 1.6;
+    color: #333;
+    background-color: #f9f9f9;
+    transition: padding-top 0.3s ease;
+}
+
+/* 顶部导航 */
+header {
+    width: 100%;
+    background-color: #000;
+    color: white;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    padding: 20px 0;
+    transition: all 0.3s ease;
+}
+
+/* 滚动时导航栏变化 */
+body.scrolled header {
+    padding: 15px 0;
+    background-color: rgba(0, 0, 0, 0.95);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.header-content {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 1.2rem;
+    font-weight: 300;
+    letter-spacing: 1px;
+    transition: font-size 0.3s ease;
+}
+
+body.scrolled .logo {
+    font-size: 1.1rem;
+}
+
+nav ul {
+    display: flex;
+    list-style: none;
+}
+
+nav li {
+    margin-left: 35px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 300;
+    letter-spacing: 0.5px;
+    transition: color 0.3s ease, font-size 0.3s ease;
+    position: relative;
+}
+
+body.scrolled nav a {
+    font-size: 0.9rem;
+}
+
+nav a:hover {
+    color: #ccc;
+}
+
+/* 导航链接悬停效果 */
+nav a::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+    width: 0;
+    height: 1px;
+    background-color: #ccc;
+    transition: width 0.3s ease;
+}
+
+nav a:hover::after {
+    width: 100%;
+}
+
+/* 主视觉横幅 */
+.hero-banner {
+    margin-top: 80px;
+    position: relative;
+    width: 100%;
+    height: 70vh;
+    overflow: hidden;
+}
+
+body.scrolled .hero-banner {
+    margin-top: 70px;
+}
+
+.hero-slider {
+    width: 100%;
+    height: 100%;
+}
+
+.hero-slide {
+    width: 100%;
+    height: 100%;
+    position: relative;
+}
+
+.hero-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 1; /* 默认显示，不再需要loaded类 */
+    transition: opacity 0.8s ease;
+}
+
+/* 保留loaded类以便向后兼容 */
+.hero-slide img.loaded {
+    opacity: 1;
+}
+
+.slide-caption {
+    position: absolute;
+    bottom: 40px;
+    right: 60px;
+    color: white;
+    text-align: right;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.hero-slide img.loaded + .slide-caption {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 0.3s;
+}
+
+.slide-caption h3 {
+    font-size: 1.1rem;
+    font-weight: 400;
+    margin-bottom: 5px;
+    letter-spacing: 1px;
+}
+
+.slide-caption p {
+    font-size: 0.9rem;
+    font-weight: 300;
+    letter-spacing: 1px;
+}
+
+/* Swiper 导航按钮 */
+.swiper-button-next, .swiper-button-prev {
+    color: white;
+    width: 40px;
+    height: 40px;
+    background-color: rgba(0, 0, 0, 0.3);
+    border-radius: 50%;
+    transition: all 0.3s ease;
+}
+
+.swiper-button-next:hover, .swiper-button-prev:hover {
+    background-color: rgba(0, 0, 0, 0.6);
+    transform: scale(1.1);
+}
+
+.swiper-button-next::after, .swiper-button-prev::after {
+    font-size: 16px;
+    font-weight: bold;
+}
+
+/* Swiper 分页器 */
+.swiper-pagination {
+    bottom: 20px;
+}
+
+.swiper-pagination-bullet {
+    width: 10px;
+    height: 10px;
+    background-color: rgba(255, 255, 255, 0.5);
+    opacity: 1;
+    margin: 0 8px !important;
+    transition: all 0.3s ease;
+}
+
+.swiper-pagination-bullet-active {
+    background-color: white;
+    width: 25px;
+    border-radius: 5px;
+}
+
+/* 作品展示区 */
+.works-section {
+    padding: 100px 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.section-title {
+    margin-bottom: 60px;
+    text-align: left;
+    position: relative;
+}
+
+.section-title h2 {
+    font-size: 1.5rem;
+    font-weight: 300;
+    letter-spacing: 2px;
+    color: #333;
+    display: inline-block;
+    border-bottom: 1px solid #333;
+    padding-bottom: 10px;
+}
+
+/* 特色作品卡片 */
+.featured-work {
+    display: flex;
+    margin-bottom: 120px;
+    opacity: 1; /* 默认显示，不再需要loaded类 */
+    transform: translateY(0); /* 默认不偏移 */
+    transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+/* 保留loaded类以便向后兼容 */
+.featured-work.loaded {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.featured-work:nth-child(even) {
+    flex-direction: row-reverse;
+}
+
+.work-image {
+    width: 60%;
+    position: relative;
+    overflow: hidden;
+}
+
+.work-image img {
+    width: 100%;
+    height: auto;
+    display: block;
+    opacity: 1; /* 默认显示，不再需要loaded类 */
+    transform: scale(1); /* 默认不缩放 */
+    transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+/* 保留loaded类以便向后兼容 */
+.work-image img.loaded {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.work-info {
+    width: 40%;
+    padding: 60px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.work-info h3 {
+    font-size: 1.3rem;
+    font-weight: 400;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    color: #333;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.work-image img.loaded ~ h3 {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 0.3s;
+}
+
+.work-info h4 {
+    font-size: 1rem;
+    font-weight: 300;
+    letter-spacing: 1px;
+    color: #666;
+    margin-bottom: 30px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.work-image img.loaded ~ h4 {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 0.4s;
+}
+
+.work-description {
+    margin-bottom: 30px;
+    line-height: 1.8;
+    color: #666;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.work-image img.loaded ~ .work-description {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 0.5s;
+}
+
+.view-btn {
+    display: inline-block;
+    padding: 12px 30px;
+    background-color: #333;
+    color: white;
+    text-decoration: none;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+    align-self: flex-start;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.8s ease;
+}
+
+.work-image img.loaded ~ .view-btn {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 0.6s;
+}
+
+.view-btn:hover {
+    background-color: #555;
+    transform: translateY(-3px);
+}
+
+/* 经典作品网格 */
+.classic-works {
+    margin-top: 100px;
+}
+
+.classic-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 40px;
+}
+
+.classic-item {
+    position: relative;
+    overflow: hidden;
+    opacity: 1; /* 默认显示，不再需要loaded类 */
+    transform: translateY(0); /* 默认不偏移 */
+    transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+/* 保留loaded类以便向后兼容 */
+.classic-item.loaded {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.classic-item:nth-child(1) {
+    transition-delay: 0.1s;
+}
+
+.classic-item:nth-child(2) {
+    transition-delay: 0.2s;
+}
+
+.classic-item img {
+    width: 100%;
+    height: auto;
+    display: block;
+    opacity: 1; /* 默认显示，不再需要loaded类 */
+    transform: scale(1); /* 默认不缩放 */
+    transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+/* 保留loaded类以便向后兼容 */
+.classic-item img.loaded {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.classic-item:hover img {
+    transform: scale(1.02);
+}
+
+.classic-caption {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    color: white;
+    background-color: rgba(0, 0, 0, 0.6);
+    padding: 10px 15px;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.classic-item img.loaded + .classic-caption {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 0.3s;
+}
+
+/* 新闻区域 */
+.news-section {
+    background-color: #f0f0f0;
+    padding: 100px 40px;
+}
+
+.news-container {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.news-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 40px;
+    margin-top: 60px;
+}
+
+.news-item {
+    background-color: white;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    opacity: 1; /* 默认显示，不再需要loaded类 */
+    transform: translateY(0); /* 默认不偏移 */
+    transition: opacity 0.8s ease, transform 0.8s ease, box-shadow 0.3s ease;
+}
+
+/* 保留loaded类以便向后兼容 */
+.news-item.loaded {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.news-item:nth-child(1) {
+    transition-delay: 0.1s;
+}
+
+.news-item:nth-child(2) {
+    transition-delay: 0.2s;
+}
+
+.news-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.news-image {
+    width: 100%;
+    height: 250px;
+    overflow: hidden;
+}
+
+.news-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 1; /* 默认显示，不再需要loaded类 */
+    transform: scale(1); /* 默认不缩放 */
+    transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+/* 保留loaded类以便向后兼容 */
+.news-image img.loaded {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.news-item:hover .news-image img {
+    transform: scale(1.05);
+}
+
+.news-content {
+    padding: 25px;
+}
+
+.news-date {
+    font-size: 0.8rem;
+    color: #999;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+}
+
+.news-title {
+    font-size: 1.1rem;
+    font-weight: 400;
+    color: #333;
+    margin-bottom: 15px;
+    letter-spacing: 1px;
+}
+
+/* 页脚 */
+footer {
+    background-color: #000;
+    color: white;
+    padding: 60px 40px;
+    margin-top: 100px;
+}
+
+.footer-content {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 60px;
+}
+
+.footer-logo {
+    grid-column: 1 / 2;
+}
+
+.footer-logo h3 {
+    font-size: 1.2rem;
+    font-weight: 300;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+}
+
+.footer-contact {
+    grid-column: 2 / 3;
+}
+
+.footer-contact h4 {
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+    color: #ccc;
+}
+
+.footer-contact p {
+    font-size: 0.85rem;
+    line-height: 1.8;
+    color: #999;
+}
+
+.footer-nav {
+    grid-column: 3 / 4;
+}
+
+.footer-nav h4 {
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+    color: #ccc;
+}
+
+.footer-nav ul {
+    list-style: none;
+}
+
+.footer-nav li {
+    margin-bottom: 12px;
+}
+
+.footer-nav a {
+    color: #999;
+    text-decoration: none;
+    font-size: 0.85rem;
+    transition: color 0.3s ease;
+}
+
+.footer-nav a:hover {
+    color: white;
+}
+
+.footer-map {
+    grid-column: 4 / 5;
+}
+
+.footer-map h4 {
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+    color: #ccc;
+}
+
+.footer-map img {
+    width: 100%;
+    height: auto;
+    opacity: 1; /* 默认显示，不再需要loaded类 */
+    transition: opacity 0.8s ease;
+}
+
+/* 保留loaded类以便向后兼容 */
+.footer-map img.loaded {
+    opacity: 1;
+}
+
+.footer-bottom {
+    max-width: 1400px;
+    margin: 40px auto 0;
+    padding-top: 30px;
+    border-top: 1px solid #333;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.footer-bottom p {
+    font-size: 0.8rem;
+    color: #999;
+    letter-spacing: 1px;
+}
+
+.language-selector {
+    font-size: 0.8rem;
+    color: #999;
+    letter-spacing: 1px;
+}
+
+.language-selector a {
+    color: #999;
+    text-decoration: none;
+    margin: 0 10px;
+    transition: color 0.3s ease;
+}
+
+.language-selector a:hover, .language-selector a.active {
+    color: white;
+}
+
+/* 加载动画 */
+.loading {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    transition: opacity 0.5s ease;
+}
+
+.loading.fade {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.loading-spinner {
+    width: 50px;
+    height: 50px;
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid #333;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* 响应式设计 */
+@media (max-width: 1200px) {
+    .footer-content {
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+    }
+    
+    .footer-logo, .footer-contact, .footer-nav, .footer-map {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 992px) {
+    .header-content {
+        padding: 0 20px;
+    }
+    
+    nav li {
+        margin-left: 20px;
+    }
+    
+    .works-section, .news-section {
+        padding: 60px 20px;
+    }
+    
+    .featured-work {
+        flex-direction: column !important;
+        margin-bottom: 80px;
+    }
+    
+    .work-image, .work-info {
+        width: 100%;
+    }
+    
+    .work-info {
+        padding: 40px 0;
+    }
+    
+    .classic-grid, .news-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+}
+
+@media (max-width: 768px) {
+    .header-content {
+        flex-direction: column;
+        padding: 0 15px;
+    }
+    
+    .logo {
+        margin-bottom: 15px;
+    }
+    
+    nav ul {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    
+    nav li {
+        margin: 0 10px 10px;
+    }
+    
+    .hero-banner {
+        margin-top: 120px;
+        height: 50vh;
+    }
+    
+    body.scrolled .hero-banner {
+        margin-top: 110px;
+    }
+    
+    .slide-caption {
+        bottom: 20px;
+        right: 20px;
+    }
+    
+    .footer-content {
+        grid-template-columns: 1fr;
+    }
+    
+    .footer-bottom {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .footer-bottom p {
+        margin-bottom: 15px;
+    }
+}
+
+/* 打印样式 */
+@media print {
+    header, footer, .loading, .swiper-button-next, .swiper-button-prev, .swiper-pagination, .view-btn {
+        display: none !important;
+    }
+    
+    .hero-banner {
+        margin-top: 0;
+        height: 40vh;
+    }
+    
+    .works-section, .news-section {
+        padding: 30px 0;
+    }
+}
+

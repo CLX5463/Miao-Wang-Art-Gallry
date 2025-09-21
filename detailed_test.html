@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>详细测试页面</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f9f9f9;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 2rem;
+        }
+        p {
+            margin-bottom: 20px;
+        }
+        .test-box {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        .test-image {
+            width: 100%;
+            max-width: 400px;
+            height: auto;
+            border-radius: 4px;
+            margin: 20px 0;
+        }
+        .test-button {
+            background-color: #333;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s ease;
+        }
+        .test-button:hover {
+            background-color: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="test-box">
+            <h1>详细测试页面</h1>
+            <p>这个页面包含完整的HTML结构、内联CSS样式和JavaScript代码，但没有引用任何外部资源除了一张测试图片。</p>
+            <img src="https://picsum.photos/800/400?random=1" alt="测试图片" class="test-image">
+            <p>点击下面的按钮测试JavaScript功能：</p>
+            <button class="test-button" id="testBtn">点击我</button>
+            <p id="resultText" style="margin-top: 20px;"></p>
+        </div>
+    </div>
+
+    <script>
+        // 简单的JavaScript测试
+        document.addEventListener('DOMContentLoaded', function() {
+            const testBtn = document.getElementById('testBtn');
+            const resultText = document.getElementById('resultText');
+            
+            testBtn.addEventListener('click', function() {
+                resultText.textContent = 'JavaScript 功能正常工作！';
+                resultText.style.color = '#28a745';
+            });
+            
+            // 检查页面元素加载
+            const allImages = document.querySelectorAll('img');
+            allImages.forEach(img => {
+                img.addEventListener('load', function() {
+                    console.log('图片加载完成');
+                });
+            });
+            
+            console.log('页面加载完成，所有JavaScript功能正常。');
+        });
+    </script>
+</body>
+</html>

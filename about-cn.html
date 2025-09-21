@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>关于我们 - 苗王艺术画廊</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* 关于我们页面特有样式 */
+        .about-hero {
+            height: 70vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f5f5f5;
+            margin-top: 80px;
+            overflow: hidden;
+        }
+        
+        .about-hero img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transform: scale(1.05);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+        
+        .about-hero img.loaded {
+            opacity: 0.7;
+            transform: scale(1);
+        }
+        
+        .about-hero-content {
+            position: absolute;
+            text-align: center;
+            padding: 20px;
+            z-index: 2;
+        }
+        
+        .about-hero-content h1 {
+            font-size: 2.5rem;
+            font-weight: 300;
+            letter-spacing: 3px;
+            color: #333;
+            margin-bottom: 15px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease, transform 1s ease;
+            transition-delay: 0.3s;
+        }
+        
+        .about-hero-content p {
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+            color: #666;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease, transform 1s ease;
+            transition-delay: 0.5s;
+        }
+        
+        .about-content {
+            padding: 100px 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .about-section {
+            margin-bottom: 120px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .about-section.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .about-section h2 {
+            font-size: 1.5rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            color: #333;
+            margin-bottom: 40px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+        
+        .about-text {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: #666;
+            margin-bottom: 30px;
+            max-width: 800px;
+        }
+        
+        .gallery-intro {
+            display: flex;
+            gap: 40px;
+            align-items: center;
+        }
+        
+        .gallery-image {
+            width: 50%;
+            overflow: hidden;
+        }
+        
+        .gallery-image img {
+            width: 100%;
+            height: auto;
+            display: block;
+            opacity: 0;
+            transform: scale(1.05);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .gallery-image img.loaded {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        .gallery-info {
+            width: 50%;
+        }
+        
+        .gallery-info h3 {
+            font-size: 1.2rem;
+            font-weight: 400;
+            letter-spacing: 1px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .gallery-mission {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+            margin-top: 60px;
+        }
+        
+        .mission-item {
+            text-align: center;
+            padding: 30px;
+            border: 1px solid #e0e0e0;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .mission-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+        
+        .mission-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #333;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            color: #333;
+        }
+        
+        .mission-title {
+            font-size: 1.1rem;
+            font-weight: 400;
+            letter-spacing: 1px;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .mission-text {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #666;
+        }
+        
+        .artist-intro {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .artist-image {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin-bottom: 40px;
+            border: 5px solid #fff;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .artist-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+        }
+        
+        .artist-image img.loaded {
+            opacity: 1;
+        }
+        
+        .artist-bio {
+            max-width: 800px;
+        }
+        
+        .artist-bio h3 {
+            font-size: 1.2rem;
+            font-weight: 400;
+            letter-spacing: 1px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 992px) {
+            .gallery-intro {
+                flex-direction: column;
+            }
+            
+            .gallery-image, .gallery-info {
+                width: 100%;
+            }
+            
+            .gallery-mission {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .about-hero {
+                height: 50vh;
+                margin-top: 120px;
+            }
+            
+            .about-hero-content h1 {
+                font-size: 2rem;
+            }
+            
+            .about-content {
+                padding: 60px 20px;
+            }
+            
+            .about-section {
+                margin-bottom: 80px;
+            }
+            
+            .artist-image {
+                width: 200px;
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 页面加载动画 -->
+    <div class="loading" id="loading">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- 顶部导航 -->
+    <header>
+        <div class="header-content">
+            <div class="logo">苗王艺术画廊</div>
+            <nav>
+                <ul>
+                    <li><a href="index-cn.html">首页</a></li>
+                    <li><a href="about-cn.html" class="active">关于</a></li>
+                    <li><a href="works-cn.html">作品</a></li>
+                    <li><a href="exhibitions-cn.html">展览</a></li>
+                    <li><a href="news-cn.html">新闻</a></li>
+                    <li><a href="contact-cn.html">联系</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 关于我们主视觉 -->
+    <div class="about-hero">
+        <img src="https://picsum.photos/1600/900?random=20" alt="艺术画廊" onload="this.classList.add('loaded'); document.querySelector('.about-hero-content h1').classList.add('loaded'); document.querySelector('.about-hero-content p').classList.add('loaded');">
+        <div class="about-hero-content">
+            <h1>关于我们</h1>
+            <p>探索艺术与灵感的殿堂</p>
+        </div>
+    </div>
+
+    <!-- 关于我们内容 -->
+    <div class="about-content">
+        <!-- 画廊简介 -->
+        <div class="about-section" id="gallery-intro">
+            <h2>画廊简介</h2>
+            <div class="gallery-intro">
+                <div class="gallery-image">
+                    <img src="https://picsum.photos/800/600?random=21" alt="画廊内部" onload="this.classList.add('loaded');">
+                </div>
+                <div class="gallery-info">
+                    <h3>苗王艺术画廊</h3>
+                    <p class="about-text">
+                        苗王艺术画廊成立于2005年，位于上海市中心的艺术区，是一家致力于推广当代艺术的专业画廊。画廊致力于发掘和培养有潜力的艺术家，同时为收藏家提供高质量的艺术品和专业的艺术顾问服务。
+                    </p>
+                    <p class="about-text">
+                        多年来，我们已经成功举办了超过200场艺术展览，涵盖绘画、雕塑、摄影、装置等多种艺术形式，为艺术家和艺术爱好者搭建了一个交流与展示的平台。
+                    </p>
+                    <p class="about-text">
+                        我们相信艺术的力量能够跨越国界和文化，连接不同背景的人们，激发思考，传递情感。我们期待在艺术的世界里与您相遇。
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 画廊使命 -->
+        <div class="about-section" id="gallery-mission">
+            <h2>画廊使命</h2>
+            <div class="gallery-mission">
+                <div class="mission-item">
+                    <div class="mission-icon">✦</div>
+                    <div class="mission-title">艺术推广</div>
+                    <div class="mission-text">
+                        发现和推广有才华的艺术家，为他们提供展示作品的平台，帮助他们在艺术领域获得更多认可。
+                    </div>
+                </div>
+                <div class="mission-item">
+                    <div class="mission-icon">✦</div>
+                    <div class="mission-title">艺术教育</div>
+                    <div class="mission-text">
+                        通过举办讲座、工作坊和导览活动，普及艺术知识，提高公众的艺术鉴赏能力。
+                    </div>
+                </div>
+                <div class="mission-item">
+                    <div class="mission-icon">✦</div>
+                    <div class="mission-title">文化交流</div>
+                    <div class="mission-text">
+                        促进国内外艺术家、艺术机构之间的交流与合作，丰富本地文化艺术生态。
+                    </div>
+                </div>
+                <div class="mission-item">
+                    <div class="mission-icon">✦</div>
+                    <div class="mission-title">收藏服务</div>
+                    <div class="mission-text">
+                        为收藏家提供专业的艺术品咨询、评估和收藏管理服务，帮助他们建立和完善个人收藏。
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 艺术家简介 -->
+        <div class="about-section" id="artist-intro">
+            <h2>艺术家简介</h2>
+            <div class="artist-intro">
+                <div class="artist-image">
+                    <img src="https://picsum.photos/600/600?random=22" alt="王苗" onload="this.classList.add('loaded');">
+                </div>
+                <div class="artist-bio">
+                    <h3>王苗</h3>
+                    <p class="about-text">
+                        王苗是一位备受瞩目的当代艺术家，1978年出生于中国上海，毕业于中央美术学院油画系。她的作品融合了东方传统美学与西方现代艺术元素，以独特的视角和表达方式，探讨人与自然、传统与现代、东方与西方的关系。
+                    </p>
+                    <p class="about-text">
+                        王苗的作品曾在国内外多个重要美术馆和画廊展出，包括中国美术馆、上海当代艺术博物馆、纽约现代艺术博物馆、巴黎蓬皮杜艺术中心等。她的作品被众多重要机构和私人收藏家收藏，包括中国美术馆、上海美术馆、香港M+博物馆等。
+                    </p>
+                    <p class="about-text">
+                        王苗的创作风格多样，涵盖油画、水彩、水墨、装置等多种媒介。她的作品以其深刻的思想内涵、精湛的技艺和独特的视觉语言，在当代艺术领域独树一帜，受到广泛的关注和赞誉。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">
+                <h3>苗王<br>艺术画廊</h3>
+            </div>
+            <div class="footer-contact">
+                <h4>联系我们</h4>
+                <p>上海市徐汇区淮海中路1234号<br>
+                电话: +86 21 5555 5555<br>
+                邮箱: info@miaowangart.com</p>
+            </div>
+            <div class="footer-nav">
+                <h4>导航</h4>
+                <ul>
+                    <li><a href="index-cn.html">首页</a></li>
+                    <li><a href="about-cn.html">关于</a></li>
+                    <li><a href="works-cn.html">作品</a></li>
+                    <li><a href="exhibitions-cn.html">展览</a></li>
+                    <li><a href="news-cn.html">新闻</a></li>
+                    <li><a href="contact-cn.html">联系</a></li>
+                </ul>
+            </div>
+            <div class="footer-map">
+                <h4>位置</h4>
+                <img src="https://picsum.photos/400/300?random=10" alt="画廊位置地图" onload="this.classList.add('loaded');">
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2023 苗王艺术画廊 版权所有</p>
+            <div class="language-selector">
+                <span>语言:</span>
+                <a href="#" class="active">中文</a>
+                <a href="#">英文</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 页面加载完成后隐藏加载动画
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loading').classList.add('fade');
+                
+                // 滚动时导航栏变化
+                window.addEventListener('scroll', function() {
+                    const body = document.body;
+                    if (window.scrollY > 50) {
+                        body.classList.add('scrolled');
+                    } else {
+                        body.classList.remove('scrolled');
+                    }
+                });
+                
+                // 滚动显示元素
+                const observerOptions = {
+                    threshold: 0.1,
+                    rootMargin: '0px 0px -50px 0px'
+                };
+                
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('loaded');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, observerOptions);
+                
+                document.querySelectorAll('.about-section').forEach(section => {
+                    observer.observe(section);
+                });
+                
+                document.querySelectorAll('img').forEach(img => {
+                    if (!img.complete) {
+                        img.addEventListener('load', () => {
+                            img.classList.add('loaded');
+                        });
+                    } else {
+                        img.classList.add('loaded');
+                    }
+                });
+                
+                // 为导航栏活动项添加样式
+                const currentPage = window.location.pathname.split('/').pop();
+                document.querySelectorAll('nav a').forEach(link => {
+                    if (link.getAttribute('href') === currentPage) {
+                        link.classList.add('active');
+                    }
+                });
+            }, 500);
+        });
+    </script>
+</body>
+</html>

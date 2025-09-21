@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Artist Profile - Miao Wang Art Gallery</title>
+    <style>
+        /* Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+        }
+        
+        body {
+            background-color: #f8f8f8;
+            color: #333;
+            overflow-x: hidden;
+        }
+        
+        /* Loading Animation */
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+        
+        .loading.fade {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #333;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Header Navigation */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+        
+        body.scrolled header {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav li {
+            margin-left: 40px;
+        }
+        
+        nav a {
+            text-decoration: none;
+            color: #333;
+            font-size: 16px;
+            font-weight: 500;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        
+        nav a:hover,
+        nav a.active {
+            color: #c9a681;
+        }
+        
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #c9a681;
+            transition: width 0.3s ease;
+        }
+        
+        nav a:hover::after,
+        nav a.active::after {
+            width: 100%;
+        }
+        
+        /* Artist Hero Section */
+        .artist-hero {
+            position: relative;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        
+        .artist-hero img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+        
+        .artist-hero img.loaded {
+            opacity: 0.9;
+        }
+        
+        .artist-hero-content {
+            position: relative;
+            text-align: center;
+            z-index: 1;
+            max-width: 800px;
+            padding: 0 20px;
+        }
+        
+        .artist-hero-content h1 {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .artist-hero-content h1.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .artist-hero-content p {
+            font-size: 20px;
+            line-height: 1.6;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease 0.2s, transform 0.8s ease 0.2s;
+        }
+        
+        .artist-hero-content p.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Artist Profile */
+        .artist-profile {
+            background-color: white;
+            padding: 100px 0;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .artist-profile.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .artist-section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+        
+        .artist-section h2 {
+            font-size: 36px;
+            text-align: center;
+            margin-bottom: 60px;
+            position: relative;
+        }
+        
+        .artist-section h2::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background-color: #c9a681;
+        }
+        
+        .profile-content {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease 0.3s, transform 0.8s ease 0.3s;
+        }
+        
+        .profile-content.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .artist-photo {
+            flex: 0 0 40%;
+            max-width: 40%;
+        }
+        
+        .artist-photo img {
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+        
+        .artist-photo img.loaded {
+            opacity: 1;
+        }
+        
+        .artist-bio {
+            flex: 0 0 55%;
+            max-width: 55%;
+        }
+        
+        .artist-name {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+        
+        .artist-title {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 25px;
+        }
+        
+        .artist-description {
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 25px;
+        }
+        
+        .artist-statement {
+            font-size: 16px;
+            line-height: 1.8;
+            font-style: italic;
+            border-left: 3px solid #c9a681;
+            padding-left: 20px;
+            margin-bottom: 25px;
+        }
+        
+        /* Artistic Achievements */
+        .artist-achievements {
+            background-color: #f8f8f8;
+            padding: 100px 0;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .artist-achievements.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease 0.3s, transform 0.8s ease 0.3s;
+        }
+        
+        .achievements-grid.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .achievement-item {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .achievement-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .achievement-year {
+            font-size: 18px;
+            font-weight: 700;
+            color: #c9a681;
+            margin-bottom: 15px;
+        }
+        
+        .achievement-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .achievement-description {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #666;
+        }
+        
+        /* Representative Works */
+        .artist-works {
+            background-color: white;
+            padding: 100px 0;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .artist-works.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .works-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 40px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease 0.3s, transform 0.8s ease 0.3s;
+        }
+        
+        .works-grid.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .work-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .work-card:hover {
+            transform: translateY(-10px);
+        }
+        
+        .work-image {
+            width: 100%;
+            height: 400px;
+            overflow: hidden;
+        }
+        
+        .work-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+            opacity: 0;
+        }
+        
+        .work-image img.loaded {
+            opacity: 1;
+        }
+        
+        .work-card:hover .work-image img {
+            transform: scale(1.05);
+        }
+        
+        .work-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+            padding: 30px 20px 20px;
+            color: white;
+        }
+        
+        .work-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .work-year {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        /* Artist Interview */
+        .artist-interview {
+            background-color: #f8f8f8;
+            padding: 100px 0;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .artist-interview.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .interview-content {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-start;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease 0.3s, transform 0.8s ease 0.3s;
+        }
+        
+        .interview-content.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .interview-video {
+            flex: 0 0 55%;
+            max-width: 55%;
+            position: relative;
+        }
+        
+        .video-placeholder {
+            width: 100%;
+            height: 400px;
+            background-color: #333;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .video-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+        }
+        
+        .video-placeholder img.loaded {
+            opacity: 0.8;
+        }
+        
+        .play-button {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            background-color: rgba(201, 166, 129, 0.9);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+        }
+        
+        .play-button:hover {
+            background-color: rgba(201, 166, 129, 1);
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+        
+        .play-button::after {
+            content: '';
+            width: 0;
+            height: 0;
+            border-left: 20px solid white;
+            border-top: 15px solid transparent;
+            border-bottom: 15px solid transparent;
+            margin-left: 5px;
+        }
+        
+        .interview-highlights {
+            flex: 0 0 40%;
+            max-width: 40%;
+        }
+        
+        .interview-highlights h3 {
+            font-size: 24px;
+            margin-bottom: 25px;
+        }
+        
+        .highlight-item {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .highlight-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .highlight-question {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .highlight-answer {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #666;
+        }
+        
+        /* Footer */
+        footer {
+            background-color: #333;
+            color: white;
+            padding: 60px 0;
+        }
+        
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 40px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+        }
+        
+        .footer-logo h3 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+        
+        .footer-contact h4,
+        .footer-nav h4,
+        .footer-map h4 {
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: #c9a681;
+        }
+        
+        .footer-contact p {
+            font-size: 14px;
+            line-height: 1.8;
+            margin-bottom: 10px;
+        }
+        
+        .footer-nav ul {
+            list-style: none;
+        }
+        
+        .footer-nav li {
+            margin-bottom: 10px;
+        }
+        
+        .footer-nav a {
+            text-decoration: none;
+            color: white;
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+        
+        .footer-nav a:hover {
+            color: #c9a681;
+        }
+        
+        .footer-map img {
+            width: 100%;
+            height: auto;
+            border-radius: 5px;
+            opacity: 0;
+        }
+        
+        .footer-map img.loaded {
+            opacity: 1;
+        }
+        
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 40px 0;
+            text-align: center;
+            border-top: 1px solid #555;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .footer-bottom p {
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        
+        .language-selector {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+        }
+        
+        .language-selector span {
+            margin-right: 10px;
+        }
+        
+        .language-selector a {
+            color: white;
+            text-decoration: none;
+            margin: 0 10px;
+            transition: color 0.3s ease;
+        }
+        
+        .language-selector a:hover,
+        .language-selector a.active {
+            color: #c9a681;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .header-content {
+                padding: 20px 30px;
+            }
+            
+            nav li {
+                margin-left: 30px;
+            }
+            
+            .artist-section {
+                padding: 0 30px;
+            }
+            
+            .profile-content {
+                flex-direction: column;
+            }
+            
+            .artist-photo,
+            .artist-bio {
+                flex: 0 0 100%;
+                max-width: 100%;
+            }
+            
+            .artist-photo {
+                margin-bottom: 40px;
+            }
+            
+            .interview-content {
+                flex-direction: column;
+            }
+            
+            .interview-video,
+            .interview-highlights {
+                flex: 0 0 100%;
+                max-width: 100%;
+            }
+            
+            .interview-video {
+                margin-bottom: 40px;
+            }
+            
+            .footer-content {
+                padding: 0 30px;
+            }
+            
+            .footer-bottom {
+                padding: 30px 30px 0;
+                flex-direction: column;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .artist-hero-content h1 {
+                font-size: 36px;
+            }
+            
+            .artist-section h2 {
+                font-size: 28px;
+            }
+            
+            .artist-name {
+                font-size: 28px;
+            }
+            
+            .video-placeholder {
+                height: 300px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .header-content {
+                padding: 15px 20px;
+            }
+            
+            .logo {
+                font-size: 20px;
+            }
+            
+            nav {
+                display: none;
+            }
+            
+            .artist-hero-content h1 {
+                font-size: 28px;
+            }
+            
+            .artist-hero-content p {
+                font-size: 16px;
+            }
+            
+            .artist-section {
+                padding: 0 20px;
+            }
+            
+            .artist-section h2 {
+                font-size: 24px;
+            }
+            
+            .works-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .footer-content {
+                padding: 0 20px;
+                gap: 30px;
+            }
+            
+            .footer-bottom {
+                padding: 30px 20px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Animation -->
+    <div class="loading" id="loading">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="header-content">
+            <div class="logo">MIAO WANG ART GALLERY</div>
+            <nav>
+                <ul>
+                    <li><a href="index-en.html">HOME</a></li>
+                    <li><a href="artist-en.html" class="active">ARTIST</a></li>
+                    <li><a href="works-en.html">WORKS</a></li>
+                    <li><a href="exhibitions-en.html">EXHIBITIONS</a></li>
+                    <li><a href="news-en.html">NEWS</a></li>
+                    <li><a href="contact-en.html">CONTACT</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Artist Hero Section -->
+    <div class="artist-hero">
+        <img src="https://picsum.photos/1600/900?random=70" alt="Artist" onload="this.classList.add('loaded'); document.querySelector('.artist-hero-content h1').classList.add('loaded'); document.querySelector('.artist-hero-content p').classList.add('loaded');">
+        <div class="artist-hero-content">
+            <h1>ARTIST PROFILE</h1>
+            <p>Explore the artist's creative world</p>
+        </div>
+    </div>
+
+    <!-- Artist Profile -->
+    <div class="artist-profile artist-section">
+        <h2>ARTIST PROFILE</h2>
+        
+        <div class="profile-content">
+            <div class="artist-photo">
+                <img src="https://picsum.photos/600/800?random=71" alt="Miao Wang" onload="this.classList.add('loaded');">
+            </div>
+            <div class="artist-bio">
+                <div class="artist-name">MIAO WANG</div>
+                <div class="artist-title">Contemporary Artist | Painter | Sculptor</div>
+                <div class="artist-description">
+                    Miao Wang is a renowned contemporary artist known for her unique creative style and profound artistic expression. Her works blend Eastern and Western artistic elements, exploring the relationships between nature, humanity, and society.
+                </div>
+                <div class="artist-statement">
+                    "My creation stems from profound observation of nature and human emotions. I attempt to express my inner emotional world and exploration of the meaning of life through colors, lines, and forms. Each piece is a way for me to dialogue with the world and my unique interpretation of beauty."
+                </div>
+                <div class="artist-description">
+                    Miao Wang graduated from the China Academy of Art and later pursued advanced studies at the London College of Art. Her works have been exhibited in numerous international art exhibitions and collected by many art institutions and private collectors. Her creation spans various media including oil painting, watercolor, ink painting, and installation art, demonstrating her extensive exploration and profound attainments in the art field.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Artistic Achievements -->
+    <div class="artist-achievements artist-section">
+        <h2>ARTISTIC ACHIEVEMENTS</h2>
+        
+        <div class="achievements-grid">
+            <!-- Achievement Item 1 -->
+            <div class="achievement-item">
+                <div class="achievement-year">2023</div>
+                <div class="achievement-title">Won the National Art Exhibition Gold Award</div>
+                <div class="achievement-description">Her work "Between Mountains and Waters" won the Gold Award at the 13th National Art Exhibition, praised as one of the most innovative works of the year.</div>
+            </div>
+            
+            <!-- Achievement Item 2 -->
+            <div class="achievement-item">
+                <div class="achievement-year">2022</div>
+                <div class="achievement-title">New York Solo Exhibition</div>
+                <div class="achievement-description">Held a solo exhibition "Oriental Charm" at the Museum of Modern Art in New York, showcasing over 30 representative works, which attracted widespread attention in the international art community.</div>
+            </div>
+            
+            <!-- Achievement Item 3 -->
+            <div class="achievement-item">
+                <div class="achievement-year">2020</div>
+                <div class="achievement-title">Invited Exhibition at Louvre, France</div>
+                <div class="achievement-description">As the only invited Chinese artist, she participated in the "Contemporary Art Masters Exhibition" held at the Louvre in France, and her work "Tree of Life" was collected by the Louvre.</div>
+            </div>
+            
+            <!-- Achievement Item 4 -->
+            <div class="achievement-item">
+                <div class="achievement-year">2018</div>
+                <div class="achievement-title">Won the Asian Art Award</div>
+                <div class="achievement-description">In the 6th Asian Art Award selection, she won the Best Young Artist Award for her work "River of Memories", becoming the youngest winner of this award.</div>
+            </div>
+            
+            <!-- Achievement Item 5 -->
+            <div class="achievement-item">
+                <div class="achievement-year">2016</div>
+                <div class="achievement-title">Artist of Shanghai Biennale</div>
+                <div class="achievement-description">As an invited artist, she participated in the 12th Shanghai Biennale, and her work "City Lights" aroused widespread discussion and praise.</div>
+            </div>
+            
+            <!-- Achievement Item 6 -->
+            <div class="achievement-item">
+                <div class="achievement-year">2014</div>
+                <div class="achievement-title">Published Art Monograph</div>
+                <div class="achievement-description">Published the art monograph "Color and Emotion", which has been listed as an important reference book for contemporary art research and has been translated into multiple languages for global distribution.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Representative Works -->
+    <div class="artist-works artist-section">
+        <h2>REPRESENTATIVE WORKS</h2>
+        
+        <div class="works-grid">
+            <!-- Work Card 1 -->
+            <div class="work-card">
+                <div class="work-image">
+                    <img src="https://picsum.photos/600/800?random=72" alt="Between Mountains and Waters" onload="this.classList.add('loaded');">
+                </div>
+                <div class="work-info">
+                    <div class="work-title">Between Mountains and Waters</div>
+                    <div class="work-year">2023</div>
+                </div>
+            </div>
+            
+            <!-- Work Card 2 -->
+            <div class="work-card">
+                <div class="work-image">
+                    <img src="https://picsum.photos/600/800?random=73" alt="Tree of Life" onload="this.classList.add('loaded');">
+                </div>
+                <div class="work-info">
+                    <div class="work-title">Tree of Life</div>
+                    <div class="work-year">2021</div>
+                </div>
+            </div>
+            
+            <!-- Work Card 3 -->
+            <div class="work-card">
+                <div class="work-image">
+                    <img src="https://picsum.photos/600/800?random=74" alt="River of Memories" onload="this.classList.add('loaded');">
+                </div>
+                <div class="work-info">
+                    <div class="work-title">River of Memories</div>
+                    <div class="work-year">2019</div>
+                </div>
+            </div>
+            
+            <!-- Work Card 4 -->
+            <div class="work-card">
+                <div class="work-image">
+                    <img src="https://picsum.photos/600/800?random=75" alt="City Lights" onload="this.classList.add('loaded');">
+                </div>
+                <div class="work-info">
+                    <div class="work-title">City Lights</div>
+                    <div class="work-year">2017</div>
+                </div>
+            </div>
+            
+            <!-- Work Card 5 -->
+            <div class="work-card">
+                <div class="work-image">
+                    <img src="https://picsum.photos/600/800?random=76" alt="Symphony of Colors" onload="this.classList.add('loaded');">
+                </div>
+                <div class="work-info">
+                    <div class="work-title">Symphony of Colors</div>
+                    <div class="work-year">2015</div>
+                </div>
+            </div>
+            
+            <!-- Work Card 6 -->
+            <div class="work-card">
+                <div class="work-image">
+                    <img src="https://picsum.photos/600/800?random=77" alt="Four Seasons Cycle" onload="this.classList.add('loaded');">
+                </div>
+                <div class="work-info">
+                    <div class="work-title">Four Seasons Cycle</div>
+                    <div class="work-year">2013</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Artist Interview -->
+    <div class="artist-interview artist-section">
+        <h2>ARTIST INTERVIEW</h2>
+        
+        <div class="interview-content">
+            <div class="interview-video">
+                <div class="video-placeholder">
+                    <img src="https://picsum.photos/800/450?random=78" alt="Artist Interview Video" onload="this.classList.add('loaded');">
+                    <div class="play-button"></div>
+                </div>
+            </div>
+            
+            <div class="interview-highlights">
+                <h3>INTERVIEW HIGHLIGHTS</h3>
+                
+                <!-- Interview Highlight 1 -->
+                <div class="highlight-item">
+                    <div class="highlight-question">Where does your creative inspiration mainly come from?</div>
+                    <div class="highlight-answer">My inspiration mainly comes from my observation of nature and my understanding of life. I believe that art comes from life but is higher than life. Every creation is an exploration and expression of my inner world.</div>
+                </div>
+                
+                <!-- Interview Highlight 2 -->
+                <div class="highlight-item">
+                    <div class="highlight-question">How do you view the relationship between tradition and modernity?</div>
+                    <div class="highlight-answer">Tradition is the root, and modernity is the leaf. I have been trying to combine traditional artistic elements with modern expression methods to create works that have both cultural heritage and a sense of the times.</div>
+                </div>
+                
+                <!-- Interview Highlight 3 -->
+                <div class="highlight-item">
+                    <div class="highlight-question">What is your future creative direction?</div>
+                    <div class="highlight-answer">While maintaining my painting creation, I plan to explore more possibilities of digital art and new media art. I hope to create more diverse and interactive artworks.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">
+                <h3>MIAO WANG<br>ART GALLERY</h3>
+            </div>
+            <div class="footer-contact">
+                <h4>CONTACT</h4>
+                <p>No. 1234 Huaihai Middle Road, Xuhui District, Shanghai<br>
+                Phone: +86 21 5555 5555<br>
+                Email: info@miaowangart.com</p>
+            </div>
+            <div class="footer-nav">
+                <h4>NAVIGATION</h4>
+                <ul>
+                    <li><a href="index-en.html">HOME</a></li>
+                    <li><a href="artist-en.html">ARTIST</a></li>
+                    <li><a href="works-en.html">WORKS</a></li>
+                    <li><a href="exhibitions-en.html">EXHIBITIONS</a></li>
+                    <li><a href="news-en.html">NEWS</a></li>
+                    <li><a href="contact-en.html">CONTACT</a></li>
+                </ul>
+            </div>
+            <div class="footer-map">
+                <h4>LOCATION</h4>
+                <img src="https://picsum.photos/400/300?random=10" alt="Gallery location map" onload="this.classList.add('loaded');">
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2023 MIAO WANG ART GALLERY. ALL RIGHTS RESERVED.</p>
+            <div class="language-selector">
+                <span>LANGUAGE:</span>
+                <a href="artist-cn.html">Chinese</a>
+                <a href="artist-en.html" class="active">ENGLISH</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Hide loading animation after page load
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loading').classList.add('fade');
+                
+                // Header changes on scroll
+                window.addEventListener('scroll', function() {
+                    const body = document.body;
+                    if (window.scrollY > 50) {
+                        body.classList.add('scrolled');
+                    } else {
+                        body.classList.remove('scrolled');
+                    }
+                });
+                
+                // Scroll reveal elements
+                const observerOptions = {
+                    threshold: 0.1,
+                    rootMargin: '0px 0px -50px 0px'
+                };
+                
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('loaded');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, observerOptions);
+                
+                document.querySelectorAll('.artist-section').forEach(section => {
+                    observer.observe(section);
+                });
+                
+                document.querySelectorAll('.profile-content, .achievements-grid, .works-grid, .interview-content').forEach(item => {
+                    observer.observe(item);
+                });
+                
+                document.querySelectorAll('img').forEach(img => {
+                    if (!img.complete) {
+                        img.addEventListener('load', () => {
+                            img.classList.add('loaded');
+                        });
+                    } else {
+                        img.classList.add('loaded');
+                    }
+                });
+                
+                // Add active style to current navigation item
+                const currentPage = window.location.pathname.split('/').pop();
+                document.querySelectorAll('nav a').forEach(link => {
+                    if (link.getAttribute('href') === currentPage) {
+                        link.classList.add('active');
+                    }
+                });
+                
+                // Work card click event
+                document.querySelectorAll('.work-card').forEach(card => {
+                    card.addEventListener('click', () => {
+                        const workTitle = card.querySelector('.work-title').textContent;
+                        console.log('Clicked on work:', workTitle);
+                        // Here you can add logic to jump to the work details page
+                    });
+                });
+                
+                // Video play button click event
+                document.querySelector('.play-button').addEventListener('click', () => {
+                    console.log('Play video');
+                    // Here you can add video play logic
+                });
+            }, 500);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>作品展示 - 苗王艺术画廊</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* 作品页面特有样式 */
+        .works-hero {
+            height: 70vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f5f5f5;
+            margin-top: 80px;
+            overflow: hidden;
+        }
+        
+        .works-hero img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transform: scale(1.05);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+        
+        .works-hero img.loaded {
+            opacity: 0.7;
+            transform: scale(1);
+        }
+        
+        .works-hero-content {
+            position: absolute;
+            text-align: center;
+            padding: 20px;
+            z-index: 2;
+        }
+        
+        .works-hero-content h1 {
+            font-size: 2.5rem;
+            font-weight: 300;
+            letter-spacing: 3px;
+            color: #333;
+            margin-bottom: 15px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease, transform 1s ease;
+            transition-delay: 0.3s;
+        }
+        
+        .works-hero-content p {
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+            color: #666;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease, transform 1s ease;
+            transition-delay: 0.5s;
+        }
+        
+        /* 作品分类 */
+        .works-categories {
+            padding: 60px 40px;
+            background-color: white;
+            text-align: center;
+        }
+        
+        .categories-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .categories-list {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 40px;
+        }
+        
+        .category-item {
+            padding: 10px 25px;
+            border: 1px solid #333;
+            background-color: transparent;
+            color: #333;
+            text-decoration: none;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .category-item:hover,
+        .category-item.active {
+            background-color: #333;
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        /* 作品网格 */
+        .works-grid {
+            padding: 100px 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+        }
+        
+        .work-card {
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .work-card.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .work-card-image {
+            width: 100%;
+            height: 400px;
+            overflow: hidden;
+        }
+        
+        .work-card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            opacity: 0;
+            transform: scale(1.05);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .work-card-image img.loaded {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        .work-card:hover .work-card-image img {
+            transform: scale(1.02);
+        }
+        
+        .work-card-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+            padding: 30px 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+        
+        .work-card:hover .work-card-overlay {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .work-card-title {
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 400;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+        
+        .work-card-info {
+            color: #ddd;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+        
+        /* 分页 */
+        .pagination {
+            margin-top: 80px;
+            text-align: center;
+        }
+        
+        .pagination-list {
+            display: inline-flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .pagination-item {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #ddd;
+            background-color: white;
+            color: #333;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .pagination-item:hover,
+        .pagination-item.active {
+            background-color: #333;
+            color: white;
+            border-color: #333;
+        }
+        
+        .pagination-item.prev,
+        .pagination-item.next {
+            width: auto;
+            padding: 0 15px;
+        }
+        
+        @media (max-width: 1200px) {
+            .grid-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .works-hero {
+                height: 50vh;
+                margin-top: 120px;
+            }
+            
+            .works-hero-content h1 {
+                font-size: 2rem;
+            }
+            
+            .works-categories {
+                padding: 40px 20px;
+            }
+            
+            .categories-list {
+                gap: 15px;
+            }
+            
+            .category-item {
+                padding: 8px 20px;
+                font-size: 0.8rem;
+            }
+            
+            .works-grid {
+                padding: 60px 20px;
+            }
+            
+            .grid-container {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+            
+            .work-card-image {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 页面加载动画 -->
+    <div class="loading" id="loading">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- 顶部导航 -->
+    <header>
+        <div class="header-content">
+            <div class="logo">苗王艺术画廊</div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">首页</a></li>
+                    <li><a href="about.html">关于我们</a></li>
+                    <li><a href="works.html">作品展示</a></li>
+                    <li><a href="exhibitions.html">展览</a></li>
+                    <li><a href="news.html">新闻</a></li>
+                    <li><a href="contact.html">联系我们</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 作品页面主视觉 -->
+    <div class="works-hero">
+        <img src="https://picsum.photos/1600/900?random=30" alt="Artworks" onload="this.classList.add('loaded'); document.querySelector('.works-hero-content h1').classList.add('loaded'); document.querySelector('.works-hero-content p').classList.add('loaded');">
+        <div class="works-hero-content">
+            <h1>作品展示 WORKS</h1>
+            <p>探索艺术家的创作世界</p>
+        </div>
+    </div>
+
+    <!-- 作品分类 -->
+    <div class="works-categories">
+        <div class="categories-container">
+            <div class="categories-list">
+                <button class="category-item active" data-category="all">全部作品</button>
+                <button class="category-item" data-category="painting">油画</button>
+                <button class="category-item" data-category="watercolor">水彩</button>
+                <button class="category-item" data-category="ink">水墨</button>
+                <button class="category-item" data-category="mixed">混合媒介</button>
+                <button class="category-item" data-category="installation">装置艺术</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 作品网格 -->
+    <div class="works-grid">
+        <div class="grid-container" id="works-container">
+            <!-- 作品卡片 1 -->
+            <div class="work-card" data-category="painting">
+                <div class="work-card-image">
+                    <img src="https://picsum.photos/600/800?random=31" alt="Childhood" onload="this.classList.add('loaded');">
+                </div>
+                <div class="work-card-overlay">
+                    <div class="work-card-title">童年 Childhood</div>
+                    <div class="work-card-info">油画 • 2019</div>
+                </div>
+            </div>
+
+            <!-- 作品卡片 2 -->
+            <div class="work-card" data-category="painting">
+                <div class="work-card-image">
+                    <img src="https://picsum.photos/600/800?random=32" alt="Light of Wisdom" onload="this.classList.add('loaded');">
+                </div>
+                <div class="work-card-overlay">
+                    <div class="work-card-title">智慧之光 Light of Wisdom</div>
+                    <div class="work-card-info">油画 • 2021</div>
+                </div>
+            </div>
+
+            <!-- 作品卡片 3 -->
+            <div class="work-card" data-category="watercolor">
+                <div class="work-card-image">
+                    <img src="https://picsum.photos/600/800?random=33" alt="Morning Mist" onload="this.classList.add('loaded');">
+                </div>
+                <div class="work-card-overlay">
+                    <div class="work-card-title">晨雾 Morning Mist</div>
+                    <div class="work-card-info">水彩 • 2020</div>
+                </div>
+            </div>
+
+            <!-- 作品卡片 4 -->
+            <div class="work-card" data-category="ink">
+                <div class="work-card-image">
+                    <img src="https://picsum.photos/600/800?random=34" alt="Bamboo Whispers" onload="this.classList.add('loaded');">
+                </div>
+                <div class="work-card-overlay">
+                    <div class="work-card-title">竹语 Bamboo Whispers</div>
+                    <div class="work-card-info">水墨 • 2018</div>
+                </div>
+            </div>
+
+            <!-- 作品卡片 5 -->
+            <div class="work-card" data-category="mixed">
+                <div class="work-card-image">
+                    <img src="https://picsum.photos/600/800?random=35" alt="Urban Rhythm" onload="this.classList.add('loaded');">
+                </div>
+                <div class="work-card-overlay">
+                    <div class="work-card-title">城市节奏 Urban Rhythm</div>
+                    <div class="work-card-info">混合媒介 • 2022</div>
+                </div>
+            </div>
+
+            <!-- 作品卡片 6 -->
+            <div class="work-card" data-category="installation">
+                <div class="work-card-image">
+                    <img src="https://picsum.photos/600/800?random=36" alt="Time Echoes" onload="this.classList.add('loaded');">
+                </div>
+                <div class="work-card-overlay">
+                    <div class="work-card-title">时间回声 Time Echoes</div>
+                    <div class="work-card-info">装置艺术 • 2023</div>
+                </div>
+            </div>
+
+            <!-- 作品卡片 7 -->
+            <div class="work-card" data-category="painting">
+                <div class="work-card-image">
+                    <img src="https://picsum.photos/600/800?random=37" alt="Memory Fragments" onload="this.classList.add('loaded');">
+                </div>
+                <div class="work-card-overlay">
+                    <div class="work-card-title">记忆碎片 Memory Fragments</div>
+                    <div class="work-card-info">油画 • 2019</div>
+                </div>
+            </div>
+
+            <!-- 作品卡片 8 -->
+            <div class="work-card" data-category="watercolor">
+                <div class="work-card-image">
+                    <img src="https://picsum.photos/600/800?random=38" alt="Flower Language" onload="this.classList.add('loaded');">
+                </div>
+                <div class="work-card-overlay">
+                    <div class="work-card-title">花语 Flower Language</div>
+                    <div class="work-card-info">水彩 • 2021</div>
+                </div>
+            </div>
+
+            <!-- 作品卡片 9 -->
+            <div class="work-card" data-category="mixed">
+                <div class="work-card-image">
+                    <img src="https://picsum.photos/600/800?random=39" alt="Digital Dream" onload="this.classList.add('loaded');">
+                </div>
+                <div class="work-card-overlay">
+                    <div class="work-card-title">数字梦境 Digital Dream</div>
+                    <div class="work-card-info">混合媒介 • 2023</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 分页 -->
+        <div class="pagination">
+            <div class="pagination-list">
+                <button class="pagination-item prev">上一页</button>
+                <button class="pagination-item active">1</button>
+                <button class="pagination-item">2</button>
+                <button class="pagination-item">3</button>
+                <button class="pagination-item next">下一页</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">
+                <h3>苗王<br>艺术画廊</h3>
+            </div>
+            <div class="footer-contact">
+                <h4>联系方式</h4>
+                <p>上海市徐汇区淮海中路1234号<br>
+                电话: +86 21 5555 5555<br>
+                邮箱: info@miaowangart.com</p>
+            </div>
+            <div class="footer-nav">
+                <h4>导航</h4>
+                <ul>
+                    <li><a href="index.html">首页</a></li>
+                    <li><a href="about.html">关于我们</a></li>
+                    <li><a href="works.html">作品展示</a></li>
+                    <li><a href="exhibitions.html">展览</a></li>
+                    <li><a href="news.html">新闻</a></li>
+                    <li><a href="contact.html">联系我们</a></li>
+                </ul>
+            </div>
+            <div class="footer-map">
+                <h4>位置</h4>
+                <img src="https://picsum.photos/400/300?random=10" alt="Gallery location map" onload="this.classList.add('loaded');">
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2023 苗王艺术画廊 版权所有</p>
+            <div class="language-selector">
+                <span>语言:</span>
+                <a href="works.html" class="active">中文</a>
+                <a href="works-en.html">英文</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 页面加载完成后隐藏加载动画
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loading').classList.add('fade');
+                
+                // 滚动时导航栏变化
+                window.addEventListener('scroll', function() {
+                    const body = document.body;
+                    if (window.scrollY > 50) {
+                        body.classList.add('scrolled');
+                    } else {
+                        body.classList.remove('scrolled');
+                    }
+                });
+                
+                // 滚动显示元素
+                const observerOptions = {
+                    threshold: 0.1,
+                    rootMargin: '0px 0px -50px 0px'
+                };
+                
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('loaded');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, observerOptions);
+                
+                document.querySelectorAll('.work-card').forEach(card => {
+                    observer.observe(card);
+                });
+                
+                document.querySelectorAll('img').forEach(img => {
+                    if (!img.complete) {
+                        img.addEventListener('load', () => {
+                            img.classList.add('loaded');
+                        });
+                    } else {
+                        img.classList.add('loaded');
+                    }
+                });
+                
+                // 为导航栏活动项添加样式
+                const currentPage = window.location.pathname.split('/').pop();
+                document.querySelectorAll('nav a').forEach(link => {
+                    if (link.getAttribute('href') === currentPage) {
+                        link.classList.add('active');
+                    }
+                });
+                
+                // 作品分类筛选功能
+                const categoryButtons = document.querySelectorAll('.category-item');
+                const workCards = document.querySelectorAll('.work-card');
+                
+                categoryButtons.forEach(button => {
+                    button.addEventListener('click', () => {
+                        // 更新按钮状态
+                        categoryButtons.forEach(btn => btn.classList.remove('active'));
+                        button.classList.add('active');
+                        
+                        const category = button.getAttribute('data-category');
+                        
+                        // 筛选作品
+                        workCards.forEach(card => {
+                            if (category === 'all' || card.getAttribute('data-category') === category) {
+                                card.style.display = 'block';
+                                // 重新添加动画
+                                setTimeout(() => {
+                                    card.style.opacity = '1';
+                                    card.style.transform = 'translateY(0)';
+                                }, 50);
+                            } else {
+                                card.style.opacity = '0';
+                                card.style.transform = 'translateY(30px)';
+                                setTimeout(() => {
+                                    card.style.display = 'none';
+                                }, 300);
+                            }
+                        });
+                    });
+                });
+                
+                // 分页功能
+                const paginationButtons = document.querySelectorAll('.pagination-item');
+                paginationButtons.forEach(button => {
+                    button.addEventListener('click', () => {
+                        if (button.classList.contains('prev') || button.classList.contains('next')) return;
+                        
+                        paginationButtons.forEach(btn => btn.classList.remove('active'));
+                        button.classList.add('active');
+                        
+                        // 这里可以添加实际的分页逻辑
+                        console.log('Page changed to:', button.textContent);
+                    });
+                });
+            }, 500);
+        });
+    </script>
+</body>
+</html>

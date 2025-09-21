@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact - MIAO WANG ART GALLERY</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Contact page specific styles */
+        .contact-hero {
+            height: 70vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f5f5f5;
+            margin-top: 80px;
+            overflow: hidden;
+        }
+        
+        .contact-hero img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transform: scale(1.05);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+        
+        .contact-hero img.loaded {
+            opacity: 0.7;
+            transform: scale(1);
+        }
+        
+        .contact-hero-content {
+            position: absolute;
+            text-align: center;
+            padding: 20px;
+            z-index: 2;
+        }
+        
+        .contact-hero-content h1 {
+            font-size: 2.5rem;
+            font-weight: 300;
+            letter-spacing: 3px;
+            color: #333;
+            margin-bottom: 15px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease, transform 1s ease;
+            transition-delay: 0.3s;
+        }
+        
+        .contact-hero-content p {
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+            color: #666;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease, transform 1s ease;
+            transition-delay: 0.5s;
+        }
+        
+        /* Contact Information */
+        .contact-info {
+            padding: 100px 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .contact-section h2 {
+            font-size: 1.5rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            color: #333;
+            margin-bottom: 60px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+        
+        .contact-content {
+            display: flex;
+            gap: 60px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .contact-content.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .contact-form-section {
+            width: 60%;
+        }
+        
+        .contact-details-section {
+            width: 40%;
+        }
+        
+        /* Contact Form */
+        .contact-form {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .form-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .form-group.full-width {
+            flex: none;
+            width: 100%;
+        }
+        
+        .form-group label {
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            color: #333;
+            font-weight: 400;
+        }
+        
+        .form-group input,
+        .form-group textarea {
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            font-size: 1rem;
+            color: #333;
+            background-color: white;
+            transition: border-color 0.3s ease, transform 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #333;
+            transform: translateY(-2px);
+        }
+        
+        .form-group textarea {
+            min-height: 150px;
+            resize: vertical;
+            font-family: inherit;
+        }
+        
+        .submit-btn {
+            width: fit-content;
+            padding: 12px 40px;
+            background-color: #333;
+            color: white;
+            border: none;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+        }
+        
+        .submit-btn:hover {
+            background-color: #555;
+            transform: translateY(-3px);
+        }
+        
+        /* Contact Details */
+        .contact-details {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+        
+        .contact-detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .contact-detail-title {
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+            color: #333;
+            font-weight: 400;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .contact-detail-title i {
+            font-size: 1.3rem;
+        }
+        
+        .contact-detail-content {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #666;
+            margin-left: 25px;
+        }
+        
+        .contact-detail-content a {
+            color: #666;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        .contact-detail-content a:hover {
+            color: #333;
+        }
+        
+        /* Business Hours */
+        .business-hours {
+            margin-top: 40px;
+        }
+        
+        .business-hours-title {
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+            color: #333;
+            font-weight: 400;
+            margin-bottom: 15px;
+        }
+        
+        .business-hours-content {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #666;
+        }
+        
+        .business-hours-content p {
+            margin-bottom: 5px;
+        }
+        
+        /* Map */
+        .map-section {
+            margin-top: 80px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+            transition-delay: 0.3s;
+        }
+        
+        .map-section.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .map-container {
+            height: 400px;
+            width: 100%;
+            background-color: #f9f9f9;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .map-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transform: scale(1.05);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .map-container img.loaded {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        .map-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.05);
+            transition: background-color 0.3s ease;
+        }
+        
+        .map-container:hover .map-overlay {
+            background-color: rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Social Media */
+        .social-media {
+            margin-top: 40px;
+            display: flex;
+            gap: 20px;
+        }
+        
+        .social-link {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f0f0f0;
+            color: #333;
+            text-decoration: none;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            font-size: 1.2rem;
+        }
+        
+        .social-link:hover {
+            background-color: #333;
+            color: white;
+            transform: translateY(-3px);
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .contact-content {
+                flex-direction: column;
+                gap: 40px;
+            }
+            
+            .contact-form-section, .contact-details-section {
+                width: 100%;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 25px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .contact-hero {
+                height: 50vh;
+                margin-top: 120px;
+            }
+            
+            .contact-hero-content h1 {
+                font-size: 2rem;
+            }
+            
+            .contact-info {
+                padding: 60px 20px;
+            }
+            
+            .map-container {
+                height: 300px;
+            }
+        }
+        
+        /* Form Submission Success Message */
+        .success-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        
+        .success-message.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        .success-icon {
+            font-size: 3rem;
+            color: #4CAF50;
+            margin-bottom: 20px;
+        }
+        
+        .success-text {
+            font-size: 1.2rem;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .close-btn {
+            padding: 10px 30px;
+            background-color: #333;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color 0.3s ease;
+        }
+        
+        .close-btn:hover {
+            background-color: #555;
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        
+        .overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body>
+    <!-- Page loading animation -->
+    <div class="loading" id="loading">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Header navigation -->
+    <header>
+        <div class="header-content">
+            <div class="logo">MIAO WANG ART GALLERY</div>
+            <nav>
+                <ul>
+                    <li><a href="index-en.html">HOME</a></li>
+                    <li><a href="about-en.html">ABOUT</a></li>
+                    <li><a href="works-en.html">WORKS</a></li>
+                    <li><a href="exhibitions-en.html">EXHIBITIONS</a></li>
+                    <li><a href="news-en.html">NEWS</a></li>
+                    <li><a href="contact-en.html" class="active">CONTACT</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contact hero section -->
+    <div class="contact-hero">
+        <img src="https://picsum.photos/1600/900?random=60" alt="Contact" onload="this.classList.add('loaded'); document.querySelector('.contact-hero-content h1').classList.add('loaded'); document.querySelector('.contact-hero-content p').classList.add('loaded');">
+        <div class="contact-hero-content">
+            <h1>CONTACT</h1>
+            <p>Welcome to Inquire and Collaborate</p>
+        </div>
+    </div>
+
+    <!-- Contact Information -->
+    <div class="contact-info contact-section">
+        <h2>CONTACT US</h2>
+        
+        <div class="contact-content">
+            <!-- Contact Form -->
+            <div class="contact-form-section">
+                <form class="contact-form" id="contactForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="name">Your Name</label>
+                            <input type="text" id="name" name="name" placeholder="Please enter your name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <input type="email" id="email" name="email" placeholder="Please enter your email address" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="subject">Subject</label>
+                        <input type="text" id="subject" name="subject" placeholder="Please enter subject" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="message">Message</label>
+                        <textarea id="message" name="message" placeholder="Please enter your message" required></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn">SEND</button>
+                </form>
+            </div>
+            
+            <!-- Contact Details -->
+            <div class="contact-details-section">
+                <div class="contact-details">
+                    <div class="contact-detail-item">
+                        <div class="contact-detail-title">
+                            <i>📍</i> Address
+                        </div>
+                        <div class="contact-detail-content">
+                            No. 1234 Huaihai Middle Road, Xuhui District, Shanghai
+                        </div>
+                    </div>
+                    
+                    <div class="contact-detail-item">
+                        <div class="contact-detail-title">
+                            <i>📞</i> Phone
+                        </div>
+                        <div class="contact-detail-content">
+                            <a href="tel:+862155555555">+86 21 5555 5555</a>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-detail-item">
+                        <div class="contact-detail-title">
+                            <i>✉️</i> Email
+                        </div>
+                        <div class="contact-detail-content">
+                            <a href="mailto:info@miaowangart.com">info@miaowangart.com</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Business Hours -->
+                <div class="business-hours">
+                    <div class="business-hours-title">
+                        OPENING HOURS
+                    </div>
+                    <div class="business-hours-content">
+                        <p>Tuesday to Friday: 10:00 - 19:00</p>
+                        <p>Saturday to Sunday: 11:00 - 20:00</p>
+                        <p>Monday: Closed</p>
+                    </div>
+                </div>
+                
+                <!-- Social Media -->
+                <div class="social-media">
+                    <a href="#" class="social-link" title="WeChat">
+                        <span>👥</span>
+                    </a>
+                    <a href="#" class="social-link" title="Weibo">
+                        <span>📱</span>
+                    </a>
+                    <a href="#" class="social-link" title="Instagram">
+                        <span>📸</span>
+                    </a>
+                    <a href="#" class="social-link" title="Facebook">
+                        <span>👍</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Map -->
+        <div class="map-section">
+            <h2>GALLERY LOCATION</h2>
+            <div class="map-container">
+                <img src="https://picsum.photos/1200/400?random=61" alt="Gallery location" onload="this.classList.add('loaded');">
+                <div class="map-overlay"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Submission Message -->
+    <div class="success-message" id="successMessage">
+        <div class="success-icon">✓</div>
+        <div class="success-text">Your message has been submitted successfully!
+            We will contact you as soon as possible.</div>
+        <button class="close-btn" onclick="closeSuccessMessage()">Close</button>
+    </div>
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">
+                <h3>MIAO WANG<br>ART GALLERY</h3>
+            </div>
+            <div class="footer-contact">
+                <h4>CONTACT</h4>
+                <p>No. 1234 Huaihai Middle Road, Xuhui District, Shanghai<br>
+                Phone: +86 21 5555 5555<br>
+                Email: info@miaowangart.com</p>
+            </div>
+            <div class="footer-nav">
+                <h4>NAVIGATION</h4>
+                <ul>
+                    <li><a href="index-en.html">HOME</a></li>
+                    <li><a href="about-en.html">ABOUT</a></li>
+                    <li><a href="works-en.html">WORKS</a></li>
+                    <li><a href="exhibitions-en.html">EXHIBITIONS</a></li>
+                    <li><a href="news-en.html">NEWS</a></li>
+                    <li><a href="contact-en.html">CONTACT</a></li>
+                </ul>
+            </div>
+            <div class="footer-map">
+                <h4>LOCATION</h4>
+                <img src="https://picsum.photos/400/300?random=10" alt="Gallery location map" onload="this.classList.add('loaded');">
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2023 MIAO WANG ART GALLERY. ALL RIGHTS RESERVED.</p>
+            <div class="language-selector">
+                <span>LANGUAGE:</span>
+                <a href="#">Chinese</a>
+                <a href="#" class="active">ENGLISH</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Hide loading animation after page load
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loading').classList.add('fade');
+                
+                // Header changes on scroll
+                window.addEventListener('scroll', function() {
+                    const body = document.body;
+                    if (window.scrollY > 50) {
+                        body.classList.add('scrolled');
+                    } else {
+                        body.classList.remove('scrolled');
+                    }
+                });
+                
+                // Scroll reveal elements
+                const observerOptions = {
+                    threshold: 0.1,
+                    rootMargin: '0px 0px -50px 0px'
+                };
+                
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('loaded');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, observerOptions);
+                
+                document.querySelectorAll('.contact-content, .map-section').forEach(item => {
+                    observer.observe(item);
+                });
+                
+                document.querySelectorAll('img').forEach(img => {
+                    if (!img.complete) {
+                        img.addEventListener('load', () => {
+                            img.classList.add('loaded');
+                        });
+                    } else {
+                        img.classList.add('loaded');
+                    }
+                });
+                
+                // Add active style to current navigation item
+                const currentPage = window.location.pathname.split('/').pop();
+                document.querySelectorAll('nav a').forEach(link => {
+                    if (link.getAttribute('href') === currentPage) {
+                        link.classList.add('active');
+                    }
+                });
+                
+                // Form submission handling
+                const contactForm = document.getElementById('contactForm');
+                const successMessage = document.getElementById('successMessage');
+                const overlay = document.getElementById('overlay');
+                
+                contactForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    // Simulate form submission
+                    setTimeout(() => {
+                        successMessage.classList.add('show');
+                        overlay.classList.add('show');
+                        contactForm.reset();
+                    }, 500);
+                });
+                
+                overlay.addEventListener('click', function() {
+                    closeSuccessMessage();
+                });
+            }, 500);
+        });
+        
+        // Close success message
+        function closeSuccessMessage() {
+            document.getElementById('successMessage').classList.remove('show');
+            document.getElementById('overlay').classList.remove('show');
+        }
+    </script>
+    
+    <!-- Language switching script -->
+    <script src="lang.js"></script>
+</body>
+</html>

@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>展览 | 苗王艺术画廊</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* 展览页面样式 */
+        .exhibitions-hero {
+            position: relative;
+            height: 70vh;
+            overflow: hidden;
+            margin-top: 120px;
+        }
+        
+        .exhibitions-hero img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: opacity 1s ease, transform 1.5s ease;
+            opacity: 0;
+            transform: scale(1.05);
+        }
+        
+        .exhibitions-hero img.loaded {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        .exhibitions-hero-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: white;
+            z-index: 2;
+        }
+        
+        .exhibitions-hero-content h1 {
+            font-size: 3.5rem;
+            font-weight: 300;
+            letter-spacing: 5px;
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 1s ease 0.5s, transform 1s ease 0.5s;
+        }
+        
+        .exhibitions-hero-content h1.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .exhibitions-hero-content p {
+            font-size: 1.2rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 1s ease 0.8s, transform 1s ease 0.8s;
+        }
+        
+        .exhibitions-hero-content p.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* 展览标签 */
+        .exhibition-tabs {
+            padding: 40px 0;
+            background-color: #f8f8f8;
+            position: sticky;
+            top: 120px;
+            z-index: 100;
+        }
+        
+        .tabs-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+        
+        .tabs-list {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+        }
+        
+        .tab-item {
+            padding: 10px 30px;
+            background: none;
+            border: none;
+            font-size: 1rem;
+            letter-spacing: 1px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .tab-item:hover {
+            color: #333;
+        }
+        
+        .tab-item.active {
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .tab-item.active::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 2px;
+            background-color: #333;
+        }
+        
+        /* 展览区域样式 */
+        .exhibition-section {
+            padding: 100px 0;
+            background-color: white;
+        }
+        
+        .exhibition-section h2 {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 300;
+            letter-spacing: 3px;
+            color: #333;
+            margin-bottom: 80px;
+            position: relative;
+        }
+        
+        .exhibition-section h2::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 1px;
+            background-color: #333;
+        }
+        
+        .exhibition-card {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            gap: 60px;
+            padding: 0 40px;
+        }
+        
+        .exhibition-image {
+            width: 50%;
+            overflow: hidden;
+        }
+        
+        .exhibition-image img {
+            width: 100%;
+            height: auto;
+            transition: opacity 1s ease, transform 1s ease;
+            opacity: 0;
+            transform: scale(1.05);
+        }
+        
+        .exhibition-image img.loaded {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        .exhibition-info {
+            width: 50%;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .exhibition-date {
+            font-size: 0.85rem;
+            color: #999;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+        
+        .exhibition-title {
+            font-size: 1.3rem;
+            font-weight: 400;
+            letter-spacing: 1px;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .exhibition-description {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: #666;
+            margin-bottom: 25px;
+        }
+        
+        .exhibition-details {
+            margin-top: auto;
+        }
+        
+        .exhibition-detail {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .detail-label {
+            font-weight: 500;
+            margin-right: 10px;
+            min-width: 80px;
+        }
+        
+        .exhibition-btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background-color: #333;
+            color: white;
+            text-decoration: none;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+            align-self: flex-start;
+            margin-top: 30px;
+        }
+        
+        .exhibition-btn:hover {
+            background-color: #555;
+            transform: translateY(-3px);
+        }
+        
+        /* 过往展览 */
+        .past-exhibitions {
+            padding: 100px 0;
+            background-color: #f8f8f8;
+        }
+        
+        .past-exhibitions-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+        
+        .past-exhibitions h2 {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 300;
+            letter-spacing: 3px;
+            color: #333;
+            margin-bottom: 80px;
+            position: relative;
+        }
+        
+        .past-exhibitions h2::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 1px;
+            background-color: #333;
+        }
+        
+        .past-exhibitions-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+        }
+        
+        .past-exhibition-card {
+            background-color: white;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .past-exhibition-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .past-exhibition-image {
+            height: 250px;
+            overflow: hidden;
+        }
+        
+        .past-exhibition-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: opacity 1s ease, transform 1s ease;
+            opacity: 0;
+            transform: scale(1.05);
+        }
+        
+        .past-exhibition-image img.loaded {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        .past-exhibition-info {
+            padding: 25px;
+        }
+        
+        .past-exhibition-date {
+            font-size: 0.8rem;
+            color: #999;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+        
+        .past-exhibition-title {
+            font-size: 1.1rem;
+            font-weight: 400;
+            letter-spacing: 1px;
+            color: #333;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .exhibition-card {
+                gap: 40px;
+            }
+            
+            .past-exhibitions-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 30px;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .exhibition-card {
+                flex-direction: column !important;
+            }
+            
+            .exhibition-image, .exhibition-info {
+                width: 100%;
+            }
+            
+            .exhibition-info {
+                padding: 40px 0;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .exhibitions-hero {
+                height: 50vh;
+                margin-top: 120px;
+            }
+            
+            .exhibitions-hero-content h1 {
+                font-size: 2rem;
+            }
+            
+            .exhibition-tabs {
+                padding: 40px 20px;
+            }
+            
+            .tabs-list {
+                gap: 15px;
+            }
+            
+            .tab-item {
+                padding: 8px 20px;
+                font-size: 0.8rem;
+            }
+            
+            .exhibition-section,
+            .past-exhibitions {
+                padding: 60px 20px;
+            }
+            
+            .past-exhibitions-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 页面加载动画 -->
+    <div class="loading" id="loading">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- 顶部导航 -->
+    <header>
+        <div class="header-content">
+            <div class="logo">苗王艺术画廊</div>
+            <nav>
+                <ul>
+                    <li><a href="index-cn.html">首页</a></li>
+                    <li><a href="about-cn.html">关于</a></li>
+                    <li><a href="works-cn.html">作品</a></li>
+                    <li><a href="exhibitions-cn.html" class="active">展览</a></li>
+                    <li><a href="news-cn.html">资讯</a></li>
+                    <li><a href="contact-cn.html">联系</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 展览页面主视觉 -->
+    <div class="exhibitions-hero">
+        <img src="https://picsum.photos/1600/900?random=40" alt="展览" onload="this.classList.add('loaded'); document.querySelector('.exhibitions-hero-content h1').classList.add('loaded'); document.querySelector('.exhibitions-hero-content p').classList.add('loaded');">
+        <div class="exhibitions-hero-content">
+            <h1>展览</h1>
+            <p>探索艺术的无限可能</p>
+        </div>
+    </div>
+
+    <!-- 展览标签 -->
+    <div class="exhibition-tabs">
+        <div class="tabs-container">
+            <div class="tabs-list">
+                <button class="tab-item active" data-tab="current">当前展览</button>
+                <button class="tab-item" data-tab="upcoming">即将到来</button>
+                <button class="tab-item" data-tab="past">过往展览</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 当前展览 -->
+    <div class="current-exhibitions exhibition-section" id="current-exhibitions">
+        <h2>当前展览</h2>
+        
+        <!-- 展览卡片 1 -->
+        <div class="exhibition-card">
+            <div class="exhibition-image">
+                <img src="https://picsum.photos/800/600?random=41" alt="自然之灵" onload="this.classList.add('loaded');">
+            </div>
+            <div class="exhibition-info">
+                <div class="exhibition-date">2023.06.01 - 2023.08.31</div>
+                <div class="exhibition-title">自然之灵</div>
+                <div class="exhibition-description">
+                    本次展览汇集了王苗近年来的代表作品，通过绘画、装置等多种媒介，探索人与自然的关系，以及当代人在城市化进程中对自然的向往与反思。
+                </div>
+                <div class="exhibition-details">
+                    <div class="exhibition-detail">
+                        <span class="detail-label">艺术家：</span>
+                        <span>王苗</span>
+                    </div>
+                    <div class="exhibition-detail">
+                        <span class="detail-label">地点：</span>
+                        <span>主展厅</span>
+                    </div>
+                    <div class="exhibition-detail">
+                        <span class="detail-label">时间：</span>
+                        <span>周二至周日 10:00-18:00（周一闭馆）</span>
+                    </div>
+                </div>
+                <a href="#" class="exhibition-btn">查看详情</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 即将到来的展览 -->
+    <div class="upcoming-exhibitions exhibition-section" id="upcoming-exhibitions" style="display: none;">
+        <h2>即将到来的展览</h2>
+        
+        <!-- 展览卡片 1 -->
+        <div class="exhibition-card">
+            <div class="exhibition-image">
+                <img src="https://picsum.photos/800/600?random=42" alt="数字梦境" onload="this.classList.add('loaded');">
+            </div>
+            <div class="exhibition-info">
+                <div class="exhibition-date">2023.09.15 - 2023.11.30</div>
+                <div class="exhibition-title">数字梦境</div>
+                <div class="exhibition-description">
+                    这是一场融合了数字艺术与传统绘画的跨界展览，探索数字时代艺术的新边界，以及科技如何改变我们创造和欣赏艺术的方式。
+                </div>
+                <div class="exhibition-details">
+                    <div class="exhibition-detail">
+                        <span class="detail-label">艺术家：</span>
+                        <span>王苗 & 特邀艺术家</span>
+                    </div>
+                    <div class="exhibition-detail">
+                        <span class="detail-label">地点：</span>
+                        <span>新媒体艺术空间</span>
+                    </div>
+                    <div class="exhibition-detail">
+                        <span class="detail-label">时间：</span>
+                        <span>周二至周日 10:00-18:00（周一闭馆）</span>
+                    </div>
+                </div>
+                <a href="#" class="exhibition-btn">预约参观</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 过往展览 -->
+    <div class="past-exhibitions" id="past-exhibitions" style="display: none;">
+        <div class="past-exhibitions-container">
+            <h2>过往展览</h2>
+            
+            <div class="past-exhibitions-grid">
+                <!-- 过往展览卡片 1 -->
+                <div class="past-exhibition-card">
+                    <div class="past-exhibition-image">
+                        <img src="https://picsum.photos/600/400?random=43" alt="童年记忆" onload="this.classList.add('loaded');">
+                    </div>
+                    <div class="past-exhibition-info">
+                        <div class="past-exhibition-date">2022.12.01 - 2023.03.31</div>
+                        <div class="past-exhibition-title">童年记忆</div>
+                    </div>
+                </div>
+                
+                <!-- 过往展览卡片 2 -->
+                <div class="past-exhibition-card">
+                    <div class="past-exhibition-image">
+                        <img src="https://picsum.photos/600/400?random=44" alt="城市节奏" onload="this.classList.add('loaded');">
+                    </div>
+                    <div class="past-exhibition-info">
+                        <div class="past-exhibition-date">2022.07.15 - 2022.11.15</div>
+                        <div class="past-exhibition-title">城市节奏</div>
+                    </div>
+                </div>
+                
+                <!-- 过往展览卡片 3 -->
+                <div class="past-exhibition-card">
+                    <div class="past-exhibition-image">
+                        <img src="https://picsum.photos/600/400?random=45" alt="智慧之光" onload="this.classList.add('loaded');">
+                    </div>
+                    <div class="past-exhibition-info">
+                        <div class="past-exhibition-date">2022.03.01 - 2022.06.30</div>
+                        <div class="past-exhibition-title">智慧之光</div>
+                    </div>
+                </div>
+                
+                <!-- 过往展览卡片 4 -->
+                <div class="past-exhibition-card">
+                    <div class="past-exhibition-image">
+                        <img src="https://picsum.photos/600/400?random=46" alt="竹语" onload="this.classList.add('loaded');">
+                    </div>
+                    <div class="past-exhibition-info">
+                        <div class="past-exhibition-date">2021.10.15 - 2022.02.15</div>
+                        <div class="past-exhibition-title">竹语</div>
+                    </div>
+                </div>
+                
+                <!-- 过往展览卡片 5 -->
+                <div class="past-exhibition-card">
+                    <div class="past-exhibition-image">
+                        <img src="https://picsum.photos/600/400?random=47" alt="晨雾" onload="this.classList.add('loaded');">
+                    </div>
+                    <div class="past-exhibition-info">
+                        <div class="past-exhibition-date">2021.05.01 - 2021.09.30</div>
+                        <div class="past-exhibition-title">晨雾</div>
+                    </div>
+                </div>
+                
+                <!-- 过往展览卡片 6 -->
+                <div class="past-exhibition-card">
+                    <div class="past-exhibition-image">
+                        <img src="https://picsum.photos/600/400?random=48" alt="时间回声" onload="this.classList.add('loaded');">
+                    </div>
+                    <div class="past-exhibition-info">
+                        <div class="past-exhibition-date">2021.01.15 - 2021.04.15</div>
+                        <div class="past-exhibition-title">时间回声</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-top">
+                <div class="footer-column">
+                    <div class="footer-logo">苗王艺术画廊</div>
+                    <p class="footer-description">探索艺术的无限可能，苗王艺术画廊致力于展示最优秀的当代艺术作品，为艺术家和艺术爱好者搭建交流的平台。</p>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>联系我们</h3>
+                    <div class="contact-info">
+                        <p>上海市黄浦区南京西路1266号恒隆广场46楼</p>
+                        <p>电话：+86 21 6122 8888</p>
+                        <p>邮箱：info@miaowangart.com</p>
+                        <p>开放时间：周二至周日 10:00-18:00（周一闭馆）</p>
+                    </div>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>快速链接</h3>
+                    <nav class="footer-nav">
+                        <ul>
+                            <li><a href="index-cn.html">首页</a></li>
+                            <li><a href="about-cn.html">关于</a></li>
+                            <li><a href="works-cn.html">作品</a></li>
+                            <li><a href="exhibitions-cn.html">展览</a></li>
+                            <li><a href="news-cn.html">资讯</a></li>
+                            <li><a href="contact-cn.html">联系</a></li>
+                        </ul>
+                    </nav>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>画廊地图</h3>
+                    <div class="footer-map">
+                        <img src="https://picsum.photos/400/200?random=50" alt="画廊地图" onload="this.classList.add('loaded');">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <div class="footer-copyright">© 2023 苗王艺术画廊 版权所有</div>
+                <div class="footer-language">
+                    <a href="exhibitions-cn.html" class="active">中文</a>
+                    <a href="exhibitions-en.html">英文</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 页面加载动画
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loading').style.opacity = '0';
+                setTimeout(function() {
+                    document.getElementById('loading').style.display = 'none';
+                }, 500);
+            }, 800);
+        });
+        
+        // 滚动导航变化
+        window.addEventListener('scroll', function() {
+            const header = document.querySelector('header');
+            if (window.scrollY > 100) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+        
+        // 元素滚动显示
+        const revealElements = document.querySelectorAll('.exhibition-section h2, .exhibition-card, .past-exhibition-card');
+        
+        function checkReveal() {
+            const triggerBottom = window.innerHeight * 0.8;
+            
+            revealElements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                if (elementTop < triggerBottom) {
+                    element.classList.add('revealed');
+                }
+            });
+        }
+        
+        window.addEventListener('scroll', checkReveal);
+        
+        // 图片加载动画
+        document.addEventListener('DOMContentLoaded', function() {
+            const images = document.querySelectorAll('img:not(.loaded)');
+            images.forEach(img => {
+                if (!img.complete) {
+                    img.addEventListener('load', () => {
+                        img.classList.add('loaded');
+                    });
+                } else {
+                    img.classList.add('loaded');
+                }
+            });
+        });
+        
+        // 展览标签切换功能
+        const tabButtons = document.querySelectorAll('.tab-item');
+        const exhibitionSections = {
+            'current': document.getElementById('current-exhibitions'),
+            'upcoming': document.getElementById('upcoming-exhibitions'),
+            'past': document.getElementById('past-exhibitions')
+        };
+        
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                // 更新按钮状态
+                tabButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                
+                // 显示对应的展览区域
+                const tabId = button.getAttribute('data-tab');
+                Object.keys(exhibitionSections).forEach(key => {
+                    if (key === tabId) {
+                        exhibitionSections[key].style.display = 'block';
+                    } else {
+                        exhibitionSections[key].style.display = 'none';
+                    }
+                });
+                
+                // 滚动到顶部
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+        
+        // 为导航栏活动项添加样式
+        const currentPage = window.location.pathname.split('/').pop();
+        document.querySelectorAll('nav a').forEach(link => {
+            if (link.getAttribute('href') === currentPage) {
+                link.classList.add('active');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>艺术家介绍 - 苗王艺术画廊</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* 艺术家页面特有样式 */
+        .artist-hero {
+            height: 70vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f5f5f5;
+            margin-top: 80px;
+            overflow: hidden;
+        }
+        
+        .artist-hero img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transform: scale(1.05);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+        
+        .artist-hero img.loaded {
+            opacity: 0.7;
+            transform: scale(1);
+        }
+        
+        .artist-hero-content {
+            position: absolute;
+            text-align: center;
+            padding: 20px;
+            z-index: 2;
+        }
+        
+        .artist-hero-content h1 {
+            font-size: 2.5rem;
+            font-weight: 300;
+            letter-spacing: 3px;
+            color: #333;
+            margin-bottom: 15px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease, transform 1s ease;
+            transition-delay: 0.3s;
+        }
+        
+        .artist-hero-content p {
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+            color: #666;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease, transform 1s ease;
+            transition-delay: 0.5s;
+        }
+        
+        /* 艺术家简介 */
+        .artist-profile {
+            padding: 100px 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .artist-section h2 {
+            font-size: 1.5rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            color: #333;
+            margin-bottom: 60px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+        
+        .profile-content {
+            display: flex;
+            gap: 60px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .profile-content.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .artist-photo {
+            width: 40%;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .artist-photo img {
+            width: 100%;
+            height: auto;
+            display: block;
+            opacity: 0;
+            transform: scale(1.05);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .artist-photo img.loaded {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        .artist-bio {
+            width: 60%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .artist-name {
+            font-size: 1.8rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            color: #333;
+            margin-bottom: 25px;
+        }
+        
+        .artist-title {
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .artist-description {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 25px;
+        }
+        
+        .artist-statement {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        
+        .view-works-btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background-color: #333;
+            color: white;
+            text-decoration: none;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+            align-self: flex-start;
+        }
+        
+        .view-works-btn:hover {
+            background-color: #555;
+            transform: translateY(-3px);
+        }
+        
+        /* 艺术成就 */
+        .artist-achievements {
+            padding: 100px 40px;
+            background-color: #f9f9f9;
+        }
+        
+        .achievements-content {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .achievements-grid.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .achievement-card {
+            background-color: white;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .achievement-card:nth-child(1) {
+            transition-delay: 0.1s;
+        }
+        
+        .achievement-card:nth-child(2) {
+            transition-delay: 0.2s;
+        }
+        
+        .achievement-card:nth-child(3) {
+            transition-delay: 0.3s;
+        }
+        
+        .achievement-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .achievement-icon {
+            font-size: 2.5rem;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .achievement-title {
+            font-size: 1.3rem;
+            font-weight: 300;
+            letter-spacing: 1px;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .achievement-list {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #666;
+        }
+        
+        .achievement-list li {
+            margin-bottom: 10px;
+            position: relative;
+            padding-left: 20px;
+        }
+        
+        .achievement-list li:before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: #333;
+        }
+        
+        /* 精选作品 */
+        .selected-works {
+            padding: 100px 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .works-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .works-grid.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .work-card {
+            position: relative;
+            overflow: hidden;
+            aspect-ratio: 1;
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease, transform 0.8s ease, transform 0.5s ease;
+        }
+        
+        .work-card:nth-child(1) {
+            transition-delay: 0.1s;
+        }
+        
+        .work-card:nth-child(2) {
+            transition-delay: 0.2s;
+        }
+        
+        .work-card:nth-child(3) {
+            transition-delay: 0.3s;
+        }
+        
+        .work-card:nth-child(4) {
+            transition-delay: 0.4s;
+        }
+        
+        .work-card:nth-child(5) {
+            transition-delay: 0.5s;
+        }
+        
+        .work-card:nth-child(6) {
+            transition-delay: 0.6s;
+        }
+        
+        .work-card.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .work-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            opacity: 0;
+            transform: scale(1.05);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .work-card img.loaded {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        .work-card:hover img {
+            transform: scale(1.1);
+        }
+        
+        .work-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 20px;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .work-card:hover .work-overlay {
+            background-color: rgba(0, 0, 0, 0.6);
+            opacity: 1;
+        }
+        
+        .work-title {
+            font-size: 1.1rem;
+            color: white;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+            transform: translateY(10px);
+            transition: transform 0.3s ease;
+        }
+        
+        .work-year {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+            letter-spacing: 1px;
+            transform: translateY(10px);
+            transition: transform 0.3s ease;
+            transition-delay: 0.1s;
+        }
+        
+        .work-card:hover .work-title,
+        .work-card:hover .work-year {
+            transform: translateY(0);
+        }
+        
+        /* 视频采访 */
+        .artist-interview {
+            padding: 100px 40px;
+            background-color: #f9f9f9;
+        }
+        
+        .interview-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .interview-content.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .interview-video {
+            width: 100%;
+            height: 500px;
+            background-color: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .interview-video img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transform: scale(1.05);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .interview-video img.loaded {
+            opacity: 0.6;
+            transform: scale(1);
+        }
+        
+        .play-button {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .play-button:hover {
+            background-color: white;
+            transform: scale(1.1);
+        }
+        
+        .play-icon {
+            font-size: 1.8rem;
+            color: #333;
+        }
+        
+        .interview-description {
+            margin-top: 30px;
+            font-size: 1rem;
+            line-height: 1.8;
+            color: #333;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 992px) {
+            .profile-content {
+                flex-direction: column;
+                gap: 40px;
+            }
+            
+            .artist-photo, .artist-bio {
+                width: 100%;
+            }
+            
+            .achievements-grid,
+            .works-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .interview-video {
+                height: 400px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .artist-hero {
+                height: 50vh;
+                margin-top: 120px;
+            }
+            
+            .artist-hero-content h1 {
+                font-size: 2rem;
+            }
+            
+            .artist-profile,
+            .artist-achievements,
+            .selected-works,
+            .artist-interview {
+                padding: 60px 20px;
+            }
+            
+            .achievements-grid,
+            .works-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .interview-video {
+                height: 300px;
+            }
+            
+            .play-button {
+                width: 60px;
+                height: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 页面加载动画 -->
+    <div class="loading" id="loading">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- 顶部导航 -->
+    <header>
+        <div class="header-content">
+            <div class="logo">苗王艺术画廊</div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">首页</a></li>
+                    <li><a href="artist.html">艺术家介绍</a></li>
+                    <li><a href="works.html">作品展示</a></li>
+                    <li><a href="exhibitions.html">展览</a></li>
+                    <li><a href="news.html">新闻</a></li>
+                    <li><a href="contact.html">联系我们</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 艺术家页面主视觉 -->
+    <div class="artist-hero">
+        <img src="https://picsum.photos/1600/900?random=70" alt="Artist" onload="this.classList.add('loaded'); document.querySelector('.artist-hero-content h1').classList.add('loaded'); document.querySelector('.artist-hero-content p').classList.add('loaded');">
+        <div class="artist-hero-content">
+            <h1>艺术家介绍 ARTIST</h1>
+            <p>探索艺术家的创作世界</p>
+        </div>
+    </div>
+
+    <!-- 艺术家简介 -->
+    <div class="artist-profile artist-section">
+        <h2>艺术家简介 ARTIST PROFILE</h2>
+        
+        <div class="profile-content">
+            <div class="artist-photo">
+                <img src="https://picsum.photos/600/800?random=71" alt="Miao Wang" onload="this.classList.add('loaded');">
+            </div>
+            <div class="artist-bio">
+                <div class="artist-name">MIAO WANG</div>
+                <div class="artist-title">当代艺术家 | 画家 | 雕塑家</div>
+                <div class="artist-description">
+                    Miao Wang 是一位备受瞩目的当代艺术家，以其独特的创作风格和深刻的艺术表达而闻名。她的作品融合了东方与西方的艺术元素，探讨了自然、人类与社会的关系。
+                </div>
+                <div class="artist-statement">
+                    "我的创作源于对自然和人类情感的深刻观察。我试图通过色彩、线条和形态，表达内心深处的情感世界和对生命意义的探索。每一件作品都是我与世界对话的方式，也是我对美的独特诠释。"
+                </div>
+                <div class="artist-description">
+                    毕业于中央美术学院，后在伦敦艺术学院深造，Miao Wang 的艺术生涯跨越了多个国家和文化。她的作品曾在纽约、伦敦、巴黎、东京等国际艺术中心展出，并被多家重要博物馆和私人收藏家收藏。
+                </div>
+                <a href="works.html" class="view-works-btn">查看作品 VIEW WORKS</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 艺术成就 -->
+    <div class="artist-achievements">
+        <div class="achievements-content">
+            <h2>艺术成就 ARTISTIC ACHIEVEMENTS</h2>
+            
+            <div class="achievements-grid">
+                <!-- 展览经历 -->
+                <div class="achievement-card">
+                    <div class="achievement-icon">🎨</div>
+                    <div class="achievement-title">展览经历</div>
+                    <ul class="achievement-list">
+                        <li>2023 上海国际艺术博览会</li>
+                        <li>2022 纽约现代艺术博物馆个展</li>
+                        <li>2021 巴黎蓬皮杜艺术中心群展</li>
+                        <li>2020 东京当代美术馆邀请展</li>
+                        <li>2019 伦敦泰特现代美术馆特展</li>
+                    </ul>
+                </div>
+                
+                <!-- 获奖情况 -->
+                <div class="achievement-card">
+                    <div class="achievement-icon">🏆</div>
+                    <div class="achievement-title">获奖情况</div>
+                    <ul class="achievement-list">
+                        <li>2022 年度最佳当代艺术家奖</li>
+                        <li>2021 亚洲艺术大奖</li>
+                        <li>2020 国际艺术创新奖</li>
+                        <li>2019 青年艺术家金奖</li>
+                        <li>2018 新锐艺术家奖</li>
+                    </ul>
+                </div>
+                
+                <!-- 收藏情况 -->
+                <div class="achievement-card">
+                    <div class="achievement-icon">🏛️</div>
+                    <div class="achievement-title">收藏情况</div>
+                    <ul class="achievement-list">
+                        <li>纽约现代艺术博物馆</li>
+                        <li>伦敦泰特现代美术馆</li>
+                        <li>巴黎蓬皮杜艺术中心</li>
+                        <li>东京当代美术馆</li>
+                        <li>上海当代艺术博物馆</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 精选作品 -->
+    <div class="selected-works artist-section">
+        <h2>精选作品 SELECTED WORKS</h2>
+        
+        <div class="works-grid">
+            <!-- 作品 1 -->
+            <div class="work-card">
+                <img src="https://picsum.photos/600/600?random=72" alt="作品1" onload="this.classList.add('loaded');">
+                <div class="work-overlay">
+                    <div class="work-title">自然之灵</div>
+                    <div class="work-year">2023</div>
+                </div>
+            </div>
+            
+            <!-- 作品 2 -->
+            <div class="work-card">
+                <img src="https://picsum.photos/600/600?random=73" alt="作品2" onload="this.classList.add('loaded');">
+                <div class="work-overlay">
+                    <div class="work-title">时光流逝</div>
+                    <div class="work-year">2022</div>
+                </div>
+            </div>
+            
+            <!-- 作品 3 -->
+            <div class="work-card">
+                <img src="https://picsum.photos/600/600?random=74" alt="作品3" onload="this.classList.add('loaded');">
+                <div class="work-overlay">
+                    <div class="work-title">内心独白</div>
+                    <div class="work-year">2022</div>
+                </div>
+            </div>
+            
+            <!-- 作品 4 -->
+            <div class="work-card">
+                <img src="https://picsum.photos/600/600?random=75" alt="作品4" onload="this.classList.add('loaded');">
+                <div class="work-overlay">
+                    <div class="work-title">城市之光</div>
+                    <div class="work-year">2021</div>
+                </div>
+            </div>
+            
+            <!-- 作品 5 -->
+            <div class="work-card">
+                <img src="https://picsum.photos/600/600?random=76" alt="作品5" onload="this.classList.add('loaded');">
+                <div class="work-overlay">
+                    <div class="work-title">生命的律动</div>
+                    <div class="work-year">2021</div>
+                </div>
+            </div>
+            
+            <!-- 作品 6 -->
+            <div class="work-card">
+                <img src="https://picsum.photos/600/600?random=77" alt="作品6" onload="this.classList.add('loaded');">
+                <div class="work-overlay">
+                    <div class="work-title">梦境花园</div>
+                    <div class="work-year">2020</div>
+                </div>
+            </div>
+        </div>
+        
+        <div style="text-align: center; margin-top: 50px;">
+            <a href="works.html" class="view-works-btn">查看更多作品</a>
+        </div>
+    </div>
+
+    <!-- 视频采访 -->
+    <div class="artist-interview">
+        <div class="interview-content">
+            <h2>艺术家采访 ARTIST INTERVIEW</h2>
+            
+            <div class="interview-video">
+                <img src="https://picsum.photos/1200/500?random=78" alt="Interview" onload="this.classList.add('loaded');">
+                <div class="play-button">
+                    <div class="play-icon">▶</div>
+                </div>
+            </div>
+            
+            <div class="interview-description">
+                在这段独家采访中，Miao Wang 深入分享了她的创作理念、艺术历程和对当代艺术的见解。她讲述了自己如何从传统艺术中汲取灵感，同时融入现代元素，形成独特的艺术语言。通过这段视频，观众可以更全面地了解这位杰出艺术家的内心世界和创作过程。
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">
+                <h3>苗王<br>艺术画廊</h3>
+            </div>
+            <div class="footer-contact">
+                <h4>联系方式</h4>
+                <p>上海市徐汇区淮海中路1234号<br>
+                电话: +86 21 5555 5555<br>
+                邮箱: info@miaowangart.com</p>
+            </div>
+            <div class="footer-nav">
+                <h4>导航</h4>
+                <ul>
+                    <li><a href="index.html">首页</a></li>
+                    <li><a href="artist.html">艺术家介绍</a></li>
+                    <li><a href="works.html">作品展示</a></li>
+                    <li><a href="exhibitions.html">展览</a></li>
+                    <li><a href="news.html">新闻</a></li>
+                    <li><a href="contact.html">联系我们</a></li>
+                </ul>
+            </div>
+            <div class="footer-map">
+                <h4>位置</h4>
+                <img src="https://picsum.photos/400/300?random=10" alt="Gallery location map" onload="this.classList.add('loaded');">
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2023 苗王艺术画廊 版权所有</p>
+            <div class="language-selector">
+                <span>语言:</span>
+                <a href="artist-cn.html" class="active">中文</a>
+                <a href="artist-en.html">英文</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 页面加载完成后隐藏加载动画
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loading').classList.add('fade');
+                
+                // 滚动时导航栏变化
+                window.addEventListener('scroll', function() {
+                    const body = document.body;
+                    if (window.scrollY > 50) {
+                        body.classList.add('scrolled');
+                    } else {
+                        body.classList.remove('scrolled');
+                    }
+                });
+                
+                // 滚动显示元素
+                const observerOptions = {
+                    threshold: 0.1,
+                    rootMargin: '0px 0px -50px 0px'
+                };
+                
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('loaded');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, observerOptions);
+                
+                document.querySelectorAll('.profile-content, .achievements-grid, .works-grid, .interview-content').forEach(item => {
+                    observer.observe(item);
+                });
+                
+                document.querySelectorAll('img').forEach(img => {
+                    if (!img.complete) {
+                        img.addEventListener('load', () => {
+                            img.classList.add('loaded');
+                        });
+                    } else {
+                        img.classList.add('loaded');
+                    }
+                });
+                
+                // 为导航栏活动项添加样式
+                const currentPage = window.location.pathname.split('/').pop();
+                document.querySelectorAll('nav a').forEach(link => {
+                    if (link.getAttribute('href') === currentPage) {
+                        link.classList.add('active');
+                    }
+                });
+                
+                // 作品卡片点击事件
+                document.querySelectorAll('.work-card').forEach(card => {
+                    card.addEventListener('click', () => {
+                        const workTitle = card.querySelector('.work-title').textContent;
+                        console.log('Clicked on work:', workTitle);
+                        // 这里可以添加跳转到作品详情页的逻辑
+                    });
+                });
+                
+                // 视频播放按钮点击事件
+                document.querySelector('.play-button').addEventListener('click', () => {
+                    console.log('Play video');
+                    // 这里可以添加视频播放的逻辑
+                });
+            }, 500);
+        });
+    </script>
+</body>
+</html>

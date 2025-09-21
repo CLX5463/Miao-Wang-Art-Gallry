@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - MIAO WANG ART GALLERY</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* About page specific styles */
+        .about-hero {
+            height: 70vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f5f5f5;
+            margin-top: 80px;
+            overflow: hidden;
+        }
+        
+        .about-hero img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transform: scale(1.05);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+        
+        .about-hero img.loaded {
+            opacity: 0.7;
+            transform: scale(1);
+        }
+        
+        .about-hero-content {
+            position: absolute;
+            text-align: center;
+            padding: 20px;
+            z-index: 2;
+        }
+        
+        .about-hero-content h1 {
+            font-size: 2.5rem;
+            font-weight: 300;
+            letter-spacing: 3px;
+            color: #333;
+            margin-bottom: 15px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease, transform 1s ease;
+            transition-delay: 0.3s;
+        }
+        
+        .about-hero-content p {
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+            color: #666;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease, transform 1s ease;
+            transition-delay: 0.5s;
+        }
+        
+        .about-content {
+            padding: 100px 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .about-section {
+            margin-bottom: 120px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .about-section.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .about-section h2 {
+            font-size: 1.5rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            color: #333;
+            margin-bottom: 40px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+        
+        .about-text {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: #666;
+            margin-bottom: 30px;
+            max-width: 800px;
+        }
+        
+        .gallery-intro {
+            display: flex;
+            gap: 40px;
+            align-items: center;
+        }
+        
+        .gallery-image {
+            width: 50%;
+            overflow: hidden;
+        }
+        
+        .gallery-image img {
+            width: 100%;
+            height: auto;
+            display: block;
+            opacity: 0;
+            transform: scale(1.05);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .gallery-image img.loaded {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        .gallery-info {
+            width: 50%;
+        }
+        
+        .gallery-info h3 {
+            font-size: 1.2rem;
+            font-weight: 400;
+            letter-spacing: 1px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .gallery-mission {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+            margin-top: 60px;
+        }
+        
+        .mission-item {
+            text-align: center;
+            padding: 30px;
+            border: 1px solid #e0e0e0;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .mission-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+        
+        .mission-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #333;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            color: #333;
+        }
+        
+        .mission-title {
+            font-size: 1.1rem;
+            font-weight: 400;
+            letter-spacing: 1px;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .mission-text {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #666;
+        }
+        
+        .artist-intro {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .artist-image {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin-bottom: 40px;
+            border: 5px solid #fff;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .artist-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+        }
+        
+        .artist-image img.loaded {
+            opacity: 1;
+        }
+        
+        .artist-bio {
+            max-width: 800px;
+        }
+        
+        .artist-bio h3 {
+            font-size: 1.2rem;
+            font-weight: 400;
+            letter-spacing: 1px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 992px) {
+            .gallery-intro {
+                flex-direction: column;
+            }
+            
+            .gallery-image, .gallery-info {
+                width: 100%;
+            }
+            
+            .gallery-mission {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .about-hero {
+                height: 50vh;
+                margin-top: 120px;
+            }
+            
+            .about-hero-content h1 {
+                font-size: 2rem;
+            }
+            
+            .about-content {
+                padding: 60px 20px;
+            }
+            
+            .about-section {
+                margin-bottom: 80px;
+            }
+            
+            .artist-image {
+                width: 200px;
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Page loading animation -->
+    <div class="loading" id="loading">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Header navigation -->
+    <header>
+        <div class="header-content">
+            <div class="logo">MIAO WANG ART GALLERY</div>
+            <nav>
+                <ul>
+                    <li><a href="index-en.html">HOME</a></li>
+                    <li><a href="about-en.html" class="active">ABOUT</a></li>
+                    <li><a href="works-en.html">WORKS</a></li>
+                    <li><a href="exhibitions-en.html">EXHIBITIONS</a></li>
+                    <li><a href="news-en.html">NEWS</a></li>
+                    <li><a href="contact-en.html">CONTACT</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- About hero section -->
+    <div class="about-hero">
+        <img src="https://picsum.photos/1600/900?random=20" alt="Art Gallery" onload="this.classList.add('loaded'); document.querySelector('.about-hero-content h1').classList.add('loaded'); document.querySelector('.about-hero-content p').classList.add('loaded');">
+        <div class="about-hero-content">
+            <h1>ABOUT US</h1>
+            <p>Exploring the Palace of Art and Inspiration</p>
+        </div>
+    </div>
+
+    <!-- About content -->
+    <div class="about-content">
+        <!-- Gallery Introduction -->
+        <div class="about-section" id="gallery-intro">
+            <h2>GALLERY INTRODUCTION</h2>
+            <div class="gallery-intro">
+                <div class="gallery-image">
+                    <img src="https://picsum.photos/800/600?random=21" alt="Gallery Interior" onload="this.classList.add('loaded');">
+                </div>
+                <div class="gallery-info">
+                    <h3>Miao Wang Art Gallery</h3>
+                    <p class="about-text">
+                        Founded in 2005, Miao Wang Art Gallery is a professional gallery dedicated to promoting contemporary art, located in the art district of downtown Shanghai. The gallery is committed to discovering and nurturing talented artists while providing collectors with high-quality artworks and professional art consulting services.
+                    </p>
+                    <p class="about-text">
+                        Over the years, we have successfully organized more than 200 art exhibitions covering various art forms such as painting, sculpture, photography, and installation, creating a platform for communication and exhibition between artists and art enthusiasts.
+                    </p>
+                    <p class="about-text">
+                        We believe that the power of art can transcend borders and cultures, connect people from different backgrounds, inspire thinking, and convey emotions. We look forward to meeting you in the world of art.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gallery Mission -->
+        <div class="about-section" id="gallery-mission">
+            <h2>OUR MISSION</h2>
+            <div class="gallery-mission">
+                <div class="mission-item">
+                    <div class="mission-icon">✦</div>
+                    <div class="mission-title">Art Promotion</div>
+                    <div class="mission-text">
+                        Discover and promote talented artists, provide them with platforms to showcase their works, and help them gain more recognition in the art field.
+                    </div>
+                </div>
+                <div class="mission-item">
+                    <div class="mission-icon">✦</div>
+                    <div class="mission-title">Art Education</div>
+                    <div class="mission-text">
+                        Popularize art knowledge and improve the public's art appreciation ability through lectures, workshops, and guided tours.
+                    </div>
+                </div>
+                <div class="mission-item">
+                    <div class="mission-icon">✦</div>
+                    <div class="mission-title">Cultural Exchange</div>
+                    <div class="mission-text">
+                        Promote exchanges and cooperation between domestic and foreign artists and art institutions, enriching the local cultural and artistic ecology.
+                    </div>
+                </div>
+                <div class="mission-item">
+                    <div class="mission-icon">✦</div>
+                    <div class="mission-title">Collection Services</div>
+                    <div class="mission-text">
+                        Provide collectors with professional artwork consultation, evaluation, and collection management services to help them establish and perfect their personal collections.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Artist Profile -->
+        <div class="about-section" id="artist-intro">
+            <h2>ARTIST PROFILE</h2>
+            <div class="artist-intro">
+                <div class="artist-image">
+                    <img src="https://picsum.photos/600/600?random=22" alt="Miao Wang" onload="this.classList.add('loaded');">
+                </div>
+                <div class="artist-bio">
+                    <h3>Miao Wang</h3>
+                    <p class="about-text">
+                        Miao Wang is a highly acclaimed contemporary artist born in Shanghai, China in 1978. She graduated from the Oil Painting Department of the Central Academy of Fine Arts. Her works blend Eastern traditional aesthetics with Western modern art elements, exploring the relationships between humans and nature, tradition and modernity, East and West through a unique perspective and expression.
+                    </p>
+                    <p class="about-text">
+                        Miao Wang's works have been exhibited in many important art museums and galleries at home and abroad, including the National Art Museum of China, the Power Station of Art in Shanghai, the Museum of Modern Art in New York, and the Centre Pompidou in Paris. Her works are collected by many important institutions and private collectors, including the National Art Museum of China, the Shanghai Art Museum, and the M+ Museum in Hong Kong.
+                    </p>
+                    <p class="about-text">
+                        Miao Wang's creative style is diverse, covering various media such as oil painting, watercolor, ink painting, and installation. Her works stand out in the field of contemporary art with their profound ideological connotation, exquisite skills, and unique visual language, receiving extensive attention and praise.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">
+                <h3>MIAO WANG<br>ART GALLERY</h3>
+            </div>
+            <div class="footer-contact">
+                <h4>CONTACT</h4>
+                <p>No. 1234 Huaihai Middle Road, Xuhui District, Shanghai<br>
+                Phone: +86 21 5555 5555<br>
+                Email: info@miaowangart.com</p>
+            </div>
+            <div class="footer-nav">
+                <h4>NAVIGATION</h4>
+                <ul>
+                    <li><a href="index-en.html">HOME</a></li>
+                    <li><a href="about-en.html">ABOUT</a></li>
+                    <li><a href="works-en.html">WORKS</a></li>
+                    <li><a href="exhibitions-en.html">EXHIBITIONS</a></li>
+                    <li><a href="news-en.html">NEWS</a></li>
+                    <li><a href="contact-en.html">CONTACT</a></li>
+                </ul>
+            </div>
+            <div class="footer-map">
+                <h4>LOCATION</h4>
+                <img src="https://picsum.photos/400/300?random=10" alt="Gallery location map" onload="this.classList.add('loaded');">
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2023 MIAO WANG ART GALLERY. ALL RIGHTS RESERVED.</p>
+            <div class="language-selector">
+                <span>LANGUAGE:</span>
+                <a href="#">Chinese</a>
+                <a href="#" class="active">ENGLISH</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Hide loading animation after page load
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loading').classList.add('fade');
+                
+                // Header changes on scroll
+                window.addEventListener('scroll', function() {
+                    const body = document.body;
+                    if (window.scrollY > 50) {
+                        body.classList.add('scrolled');
+                    } else {
+                        body.classList.remove('scrolled');
+                    }
+                });
+                
+                // Scroll reveal elements
+                const observerOptions = {
+                    threshold: 0.1,
+                    rootMargin: '0px 0px -50px 0px'
+                };
+                
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('loaded');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, observerOptions);
+                
+                document.querySelectorAll('.about-section').forEach(section => {
+                    observer.observe(section);
+                });
+                
+                document.querySelectorAll('img').forEach(img => {
+                    if (!img.complete) {
+                        img.addEventListener('load', () => {
+                            img.classList.add('loaded');
+                        });
+                    } else {
+                        img.classList.add('loaded');
+                    }
+                });
+                
+                // Add active style to current navigation item
+                const currentPage = window.location.pathname.split('/').pop();
+                document.querySelectorAll('nav a').forEach(link => {
+                    if (link.getAttribute('href') === currentPage) {
+                        link.classList.add('active');
+                    }
+                });
+            }, 500);
+        });
+    </script>
+    
+    <!-- Language switching script -->
+    <script src="lang.js"></script>
+</body>
+</html>

@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Artworks - MIAO WANG ART GALLERY</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Works page specific styles */
+        .works-hero {
+            height: 70vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f5f5f5;
+            margin-top: 80px;
+            overflow: hidden;
+        }
+        
+        .works-hero img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transform: scale(1.05);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+        
+        .works-hero img.loaded {
+            opacity: 0.7;
+            transform: scale(1);
+        }
+        
+        .works-hero-content {
+            position: absolute;
+            text-align: center;
+            padding: 20px;
+            z-index: 2;
+        }
+        
+        .works-hero-content h1 {
+            font-size: 2.5rem;
+            font-weight: 300;
+            letter-spacing: 3px;
+            color: #333;
+            margin-bottom: 15px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease, transform 1s ease;
+            transition-delay: 0.3s;
+        }
+        
+        .works-hero-content p {
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+            color: #666;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease, transform 1s ease;
+            transition-delay: 0.5s;
+        }
+        
+        /* Artwork Categories */
+        .works-categories {
+            padding: 60px 40px;
+            background-color: white;
+            text-align: center;
+        }
+        
+        .categories-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .categories-list {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 40px;
+        }
+        
+        .category-item {
+            padding: 10px 25px;
+            border: 1px solid #333;
+            background-color: transparent;
+            color: #333;
+            text-decoration: none;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .category-item:hover,
+        .category-item.active {
+            background-color: #333;
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        /* Artwork Grid */
+        .works-grid {
+            padding: 100px 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+        }
+        
+        .work-card {
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .work-card.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .work-card-image {
+            width: 100%;
+            height: 400px;
+            overflow: hidden;
+        }
+        
+        .work-card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            opacity: 0;
+            transform: scale(1.05);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .work-card-image img.loaded {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        .work-card:hover .work-card-image img {
+            transform: scale(1.02);
+        }
+        
+        .work-card-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+            padding: 30px 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+        
+        .work-card:hover .work-card-overlay {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .work-card-title {
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 400;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+        
+        .work-card-info {
+            color: #ddd;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+        
+        /* Pagination */
+        .pagination {
+            margin-top: 80px;
+            text-align: center;
+        }
+        
+        .pagination-list {
+            display: inline-flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .pagination-item {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #ddd;
+            background-color: white;
+            color: #333;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .pagination-item:hover,
+        .pagination-item.active {
+            background-color: #333;
+            color: white;
+            border-color: #333;
+        }
+        
+        .pagination-item.prev,
+        .pagination-item.next {
+            width: auto;
+            padding: 0 15px;
+        }
+        
+        @media (max-width: 1200px) {
+            .grid-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .works-hero {
+                height: 50vh;
+                margin-top: 120px;
+            }
+            
+            .works-hero-content h1 {
+                font-size: 2rem;
+            }
+            
+            .works-categories {
+                padding: 40px 20px;
+            }
+            
+            .categories-list {
+                gap: 15px;
+            }
+            
+            .category-item {
+                padding: 8px 20px;
+                font-size: 0.8rem;
+            }
+            
+            .works-grid {
+                padding: 60px 20px;
+            }
+            
+            .grid-container {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+            
+            .work-card-image {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Page loading animation -->
+    <div class="loading" id="loading">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Header navigation -->
+    <header>
+        <div class="header-content">
+            <div class="logo">MIAO WANG ART GALLERY</div>
+            <nav>
+                <ul>
+                    <li><a href="index-en.html">HOME</a></li>
+                    <li><a href="about-en.html">ABOUT</a></li>
+                    <li><a href="works-en.html" class="active">WORKS</a></li>
+                    <li><a href="exhibitions-en.html">EXHIBITIONS</a></li>
+                    <li><a href="news-en.html">NEWS</a></li>
+                    <li><a href="contact-en.html">CONTACT</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Works hero section -->
+    <div class="works-hero">
+        <img src="https://picsum.photos/1600/900?random=30" alt="Artworks" onload="this.classList.add('loaded'); document.querySelector('.works-hero-content h1').classList.add('loaded'); document.querySelector('.works-hero-content p').classList.add('loaded');">
+        <div class="works-hero-content">
+            <h1>ARTWORKS</h1>
+            <p>Exploring the Artist's Creative World</p>
+        </div>
+    </div>
+
+    <!-- Artwork Categories -->
+    <div class="works-categories">
+        <div class="categories-container">
+            <div class="categories-list">
+                <button class="category-item active" data-category="all">All Works</button>
+                <button class="category-item" data-category="painting">Oil Painting</button>
+                <button class="category-item" data-category="watercolor">Watercolor</button>
+                <button class="category-item" data-category="ink">Ink Painting</button>
+                <button class="category-item" data-category="mixed">Mixed Media</button>
+                <button class="category-item" data-category="installation">Installation Art</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Artwork Grid -->
+    <div class="works-grid">
+        <div class="grid-container" id="works-container">
+            <!-- Work Card 1 -->
+            <div class="work-card" data-category="painting">
+                <div class="work-card-image">
+                    <img src="https://picsum.photos/600/800?random=31" alt="Childhood" onload="this.classList.add('loaded');">
+                </div>
+                <div class="work-card-overlay">
+                    <div class="work-card-title">Childhood</div>
+                    <div class="work-card-info">Oil Painting • 2019</div>
+                </div>
+            </div>
+
+            <!-- Work Card 2 -->
+            <div class="work-card" data-category="painting">
+                <div class="work-card-image">
+                    <img src="https://picsum.photos/600/800?random=32" alt="Light of Wisdom" onload="this.classList.add('loaded');">
+                </div>
+                <div class="work-card-overlay">
+                    <div class="work-card-title">Light of Wisdom</div>
+                    <div class="work-card-info">Oil Painting • 2021</div>
+                </div>
+            </div>
+
+            <!-- Work Card 3 -->
+            <div class="work-card" data-category="watercolor">
+                <div class="work-card-image">
+                    <img src="https://picsum.photos/600/800?random=33" alt="Morning Mist" onload="this.classList.add('loaded');">
+                </div>
+                <div class="work-card-overlay">
+                    <div class="work-card-title">Morning Mist</div>
+                    <div class="work-card-info">Watercolor • 2020</div>
+                </div>
+            </div>
+
+            <!-- Work Card 4 -->
+            <div class="work-card" data-category="ink">
+                <div class="work-card-image">
+                    <img src="https://picsum.photos/600/800?random=34" alt="Bamboo Whispers" onload="this.classList.add('loaded');">
+                </div>
+                <div class="work-card-overlay">
+                    <div class="work-card-title">Bamboo Whispers</div>
+                    <div class="work-card-info">Ink Painting • 2018</div>
+                </div>
+            </div>
+
+            <!-- Work Card 5 -->
+            <div class="work-card" data-category="mixed">
+                <div class="work-card-image">
+                    <img src="https://picsum.photos/600/800?random=35" alt="Urban Rhythm" onload="this.classList.add('loaded');">
+                </div>
+                <div class="work-card-overlay">
+                    <div class="work-card-title">Urban Rhythm</div>
+                    <div class="work-card-info">Mixed Media • 2022</div>
+                </div>
+            </div>
+
+            <!-- Work Card 6 -->
+            <div class="work-card" data-category="installation">
+                <div class="work-card-image">
+                    <img src="https://picsum.photos/600/800?random=36" alt="Time Echoes" onload="this.classList.add('loaded');">
+                </div>
+                <div class="work-card-overlay">
+                    <div class="work-card-title">Time Echoes</div>
+                    <div class="work-card-info">Installation Art • 2023</div>
+                </div>
+            </div>
+
+            <!-- Work Card 7 -->
+            <div class="work-card" data-category="painting">
+                <div class="work-card-image">
+                    <img src="https://picsum.photos/600/800?random=37" alt="Memory Fragments" onload="this.classList.add('loaded');">
+                </div>
+                <div class="work-card-overlay">
+                    <div class="work-card-title">Memory Fragments</div>
+                    <div class="work-card-info">Oil Painting • 2019</div>
+                </div>
+            </div>
+
+            <!-- Work Card 8 -->
+            <div class="work-card" data-category="watercolor">
+                <div class="work-card-image">
+                    <img src="https://picsum.photos/600/800?random=38" alt="Flower Language" onload="this.classList.add('loaded');">
+                </div>
+                <div class="work-card-overlay">
+                    <div class="work-card-title">Flower Language</div>
+                    <div class="work-card-info">Watercolor • 2021</div>
+                </div>
+            </div>
+
+            <!-- Work Card 9 -->
+            <div class="work-card" data-category="mixed">
+                <div class="work-card-image">
+                    <img src="https://picsum.photos/600/800?random=39" alt="Digital Dream" onload="this.classList.add('loaded');">
+                </div>
+                <div class="work-card-overlay">
+                    <div class="work-card-title">Digital Dream</div>
+                    <div class="work-card-info">Mixed Media • 2023</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination">
+            <div class="pagination-list">
+                <button class="pagination-item prev">Previous</button>
+                <button class="pagination-item active">1</button>
+                <button class="pagination-item">2</button>
+                <button class="pagination-item">3</button>
+                <button class="pagination-item next">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">
+                <h3>MIAO WANG<br>ART GALLERY</h3>
+            </div>
+            <div class="footer-contact">
+                <h4>CONTACT</h4>
+                <p>No. 1234 Huaihai Middle Road, Xuhui District, Shanghai<br>
+                Phone: +86 21 5555 5555<br>
+                Email: info@miaowangart.com</p>
+            </div>
+            <div class="footer-nav">
+                <h4>NAVIGATION</h4>
+                <ul>
+                    <li><a href="index-en.html">HOME</a></li>
+                    <li><a href="about-en.html">ABOUT</a></li>
+                    <li><a href="works-en.html">WORKS</a></li>
+                    <li><a href="exhibitions-en.html">EXHIBITIONS</a></li>
+                    <li><a href="news-en.html">NEWS</a></li>
+                    <li><a href="contact-en.html">CONTACT</a></li>
+                </ul>
+            </div>
+            <div class="footer-map">
+                <h4>LOCATION</h4>
+                <img src="https://picsum.photos/400/300?random=10" alt="Gallery location map" onload="this.classList.add('loaded');">
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2023 MIAO WANG ART GALLERY. ALL RIGHTS RESERVED.</p>
+            <div class="language-selector">
+                <span>LANGUAGE:</span>
+                <a href="#">Chinese</a>
+                <a href="#" class="active">ENGLISH</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Hide loading animation after page load
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loading').classList.add('fade');
+                
+                // Header changes on scroll
+                window.addEventListener('scroll', function() {
+                    const body = document.body;
+                    if (window.scrollY > 50) {
+                        body.classList.add('scrolled');
+                    } else {
+                        body.classList.remove('scrolled');
+                    }
+                });
+                
+                // Scroll reveal elements
+                const observerOptions = {
+                    threshold: 0.1,
+                    rootMargin: '0px 0px -50px 0px'
+                };
+                
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('loaded');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, observerOptions);
+                
+                document.querySelectorAll('.work-card').forEach(card => {
+                    observer.observe(card);
+                });
+                
+                document.querySelectorAll('img').forEach(img => {
+                    if (!img.complete) {
+                        img.addEventListener('load', () => {
+                            img.classList.add('loaded');
+                        });
+                    } else {
+                        img.classList.add('loaded');
+                    }
+                });
+                
+                // Add active style to current navigation item
+                const currentPage = window.location.pathname.split('/').pop();
+                document.querySelectorAll('nav a').forEach(link => {
+                    if (link.getAttribute('href') === currentPage) {
+                        link.classList.add('active');
+                    }
+                });
+                
+                // Artwork category filtering
+                const categoryButtons = document.querySelectorAll('.category-item');
+                const workCards = document.querySelectorAll('.work-card');
+                
+                categoryButtons.forEach(button => {
+                    button.addEventListener('click', () => {
+                        // Update button status
+                        categoryButtons.forEach(btn => btn.classList.remove('active'));
+                        button.classList.add('active');
+                        
+                        const category = button.getAttribute('data-category');
+                        
+                        // Filter works
+                        workCards.forEach(card => {
+                            if (category === 'all' || card.getAttribute('data-category') === category) {
+                                card.style.display = 'block';
+                                // Re-add animation
+                                setTimeout(() => {
+                                    card.style.opacity = '1';
+                                    card.style.transform = 'translateY(0)';
+                                }, 50);
+                            } else {
+                                card.style.opacity = '0';
+                                card.style.transform = 'translateY(30px)';
+                                setTimeout(() => {
+                                    card.style.display = 'none';
+                                }, 300);
+                            }
+                        });
+                    });
+                });
+                
+                // Pagination functionality
+                const paginationButtons = document.querySelectorAll('.pagination-item');
+                paginationButtons.forEach(button => {
+                    button.addEventListener('click', () => {
+                        if (button.classList.contains('prev') || button.classList.contains('next')) return;
+                        
+                        paginationButtons.forEach(btn => btn.classList.remove('active'));
+                        button.classList.add('active');
+                        
+                        // Add actual pagination logic here
+                        console.log('Page changed to:', button.textContent);
+                    });
+                });
+            }, 500);
+        });
+    </script>
+    
+    <!-- Language switching script -->
+    <script src="lang.js"></script>
+</body>
+</html>
